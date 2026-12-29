@@ -1,0 +1,13 @@
+# Fișiere temporare SQLite (PHP built-in server / Codespaces)
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+database.lock
+
+# PDF-urile încărcate rămân pe instanța care le-a primit
+uploads/*
+!uploads/.gitkeep
+!uploads/index.php
+
+.DS_Store
+Thumbs.db
