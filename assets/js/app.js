@@ -29,7 +29,7 @@
             + '<dl class="pub-meta">'
             + '<div><dt>Editură</dt><dd>' + esc(book.publisher) + '</dd></div>'
             + '<div><dt>Limbă</dt><dd>' + esc(book.language) + '</dd></div>'
-            + '<div><dt>Format</dt><dd>' + esc(book.format) + '</dd></div>'
+            + '<div><dt>Descriere</dt><dd>' + esc(book.description) + '</dd></div>'
             + '<div><dt>Pagini</dt><dd>' + esc(book.pages) + '</dd></div>'
             + '</dl>'
             + '<p class="pub-isbn">ISBN ' + esc(book.isbn) + '</p>'
@@ -43,7 +43,7 @@
             + ' data-pages="' + esc(book.pages) + '"'
             + ' data-language="' + esc(book.language) + '"'
             + ' data-publisher="' + esc(book.publisher) + '"'
-            + ' data-format="' + esc(book.format) + '"'
+            + ' data-description="' + esc(book.description) + '"'
             + ' data-isbn="' + esc(book.isbn) + '"'
             + ' data-has-pdf="' + esc(book.has_pdf) + '">Detalii</button>'
             + '<button type="button" class="btn btn-sm btn-outline-copper js-favorite' + (saved ? ' is-saved' : '') + '"'
@@ -73,7 +73,7 @@
             document.getElementById('modal-year').textContent = details.dataset.year || '';
             document.getElementById('modal-publisher').textContent = details.dataset.publisher || '';
             document.getElementById('modal-language').textContent = details.dataset.language || '';
-            document.getElementById('modal-format').textContent = details.dataset.format || '';
+            document.getElementById('modal-description').textContent = details.dataset.description || '';
             document.getElementById('modal-pages').textContent = details.dataset.pages || '';
             document.getElementById('modal-isbn').textContent = details.dataset.isbn || '';
             document.getElementById('modal-pdf').textContent = details.dataset.hasPdf === '1' ? 'PDF disponibil' : 'Fără fișier';

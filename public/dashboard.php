@@ -1,25 +1,25 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $user = btk_require_staff();
 $stats = [
     'Publicații' => (int) $pdo->query('SELECT COUNT(*) FROM books')->fetchColumn(),
     'Conturi' => (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(),
-    'Exemplare' => (int) $pdo->query('SELECT COUNT(*) FROM copies')->fetchColumn(),
-    'Abonamente active' => (int) $pdo->query("SELECT COUNT(*) FROM memberships WHERE status = 'active' AND date(expiration_date) >= date('now')")->fetchColumn(),
+    'Împrumuturi active' => (int) $pdo->query("SELECT COUNT(*) FROM loans WHERE status = 'active'")->fetchColumn(),
+    'Abonamente active' => (int) $pdo->query("SELECT COUNT(*) FROM subscriptions WHERE status = 'active' AND date(end_date) >= date('now')")->fetchColumn(),
 ];
 $missingPdf = $pdo->query(
     "SELECT id, title, isbn FROM books
-     WHERE pdf_path IS NULL OR TRIM(pdf_path) = ''
+     WHERE file_path IS NULL OR TRIM(file_path) = ''
      ORDER BY title COLLATE NOCASE
      LIMIT 12"
 )->fetchAll();
 
 $pageTitle = 'Dashboard';
 $activeNav = 'dashboard';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 <section class="container py-4">
     <p class="eyebrow"><?= h(btk_role_label((string) $user['role_name'])) ?></p>
@@ -59,4 +59,4 @@ require __DIR__ . '/includes/header.php';
         </div>
     <?php endif; ?>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

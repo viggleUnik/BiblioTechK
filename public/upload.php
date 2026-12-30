@@ -1,40 +1,48 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $user = btk_require_staff();
 $errors = [];
 $categories = btk_categories($pdo);
-$languages = btk_languages($pdo);
-$publishers = btk_publishers($pdo);
 $authors = btk_authors($pdo);
 
 $old = [
     'title' => '',
     'isbn' => '',
-    'description' => BTK_BOOK_FORMATS[1],
+    'description' => '',
     'pages' => '240',
-    'publication_year' => '2024',
+    'publication_year' => date('Y'),
     'category_id' => (string) ($categories[0]['id'] ?? ''),
-    'language_id' => (string) ($languages[0]['id'] ?? ''),
-    'publisher_id' => (string) ($publishers[0]['id'] ?? ''),
+    'language_code' => 'ro',
+    'publisher_name' => 'Independent',
     'author_id' => (string) ($authors[0]['id'] ?? ''),
 ];
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    foreach (['title', 'isbn', 'description', 'pages', 'publication_year', 'category_id', 'language_id', 'publisher_id', 'author_id'] as $field) {
-        $old[$field] = btk_clip((string) ($_POST[$field] ?? ''), 200);
+    foreach ([
+        'title' => 180,
+        'isbn' => 20,
+        'description' => 2000,
+        'pages' => 4,
+        'publication_year' => 4,
+        'category_id' => 12,
+        'language_code' => 6,
+        'publisher_name' => 160,
+        'author_id' => 12,
+    ] as $field => $maxLength) {
+        $old[$field] = btk_clip((string) ($_POST[$field] ?? ''), $maxLength);
     }
 
     $title = btk_clip($old['title'], 180);
     $isbn = strtoupper((string) preg_replace('/\s+/', '', $old['isbn']));
-    $format = $old['description'];
+    $description = btk_clip($old['description'], 2000);
     $pages = filter_var($old['pages'], FILTER_VALIDATE_INT);
     $year = filter_var($old['publication_year'], FILTER_VALIDATE_INT);
     $categoryId = (int) $old['category_id'];
-    $languageId = (int) $old['language_id'];
-    $publisherId = (int) $old['publisher_id'];
+    $languageCode = strtolower($old['language_code']);
+    $publisherName = btk_clip($old['publisher_name'], 160);
     $authorId = (int) $old['author_id'];
     $storedPath = null;
 
@@ -48,14 +56,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!preg_match('/^[0-9X-]{10,20}$/', $isbn) || strlen($isbnDigits) < 10 || strlen($isbnDigits) > 13) {
         $errors[] = 'ISBN-ul trebuie să conțină 10–13 caractere semnificative.';
     }
-    if (!in_array($format, BTK_BOOK_FORMATS, true)) {
-        $errors[] = 'Formatul trebuie să fie una dintre valorile acceptate de catalog.';
+    if ($description === '') {
+        $errors[] = 'Descrierea este obligatorie.';
     }
     if ($pages === false || $pages < 60 || $pages > 900) {
         $errors[] = 'Numărul de pagini trebuie să fie între 60 și 900.';
     }
-    if ($year === false || $year < 1950 || $year > 2025) {
-        $errors[] = 'Anul apariției trebuie să fie între 1950 și 2025.';
+    if ($year === false || $year < 0 || $year > (int) date('Y')) {
+        $errors[] = 'Anul apariției nu este valid.';
+    }
+    if (!preg_match('/^[a-z]{2,3}(?:-[a-z]{2})?$/', $languageCode)) {
+        $errors[] = 'Codul limbii trebuie să aibă 2–3 litere, cu un subcod opțional.';
+    }
+    if ($publisherName === '') {
+        $errors[] = 'Editura este obligatorie.';
     }
 
     $file = $_FILES['pdf'] ?? null;
@@ -97,12 +111,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if (!$exists($pdo, 'SELECT 1 FROM categories WHERE id = ?', $categoryId)) {
             $errors[] = 'Categoria selectată nu există.';
         }
-        if (!$exists($pdo, 'SELECT 1 FROM languages WHERE id = ?', $languageId)) {
-            $errors[] = 'Limba selectată nu există.';
-        }
-        if (!$exists($pdo, 'SELECT 1 FROM publishers WHERE id = ?', $publisherId)) {
-            $errors[] = 'Editura selectată nu există.';
-        }
         if (!$exists($pdo, 'SELECT 1 FROM authors WHERE id = ?', $authorId)) {
             $errors[] = 'Autorul selectat nu există.';
         }
@@ -114,7 +122,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 
     if ($errors === [] && is_array($file)) {
-        $uploadDir = __DIR__ . DIRECTORY_SEPARATOR . 'uploads';
+        $uploadDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads';
         if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
             $errors[] = 'Folderul de încărcare nu poate fi creat.';
         } else {
@@ -127,18 +135,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 try {
                     $pdo->beginTransaction();
                     $insert = $pdo->prepare(
-                        'INSERT INTO books (category_id, description, isbn, language_id, pages, publication_year, publisher_id, title, pdf_path)
+                        'INSERT INTO books (category_id, title, isbn, description, pages, publication_year, language_code, publisher_name, file_path)
                          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
                     );
                     $insert->execute([
                         $categoryId,
-                        $format,
+                        $title,
                         $isbn,
-                        $languageId,
+                        $description,
                         $pages,
                         $year,
-                        $publisherId,
-                        $title,
+                        $languageCode,
+                        $publisherName,
                         $storedPath,
                     ]);
                     $bookId = (int) $pdo->lastInsertId();
@@ -156,7 +164,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                         unlink($absolute);
                     }
                     error_log('BiblioTechK upload: ' . $e->getMessage());
-                    $errors[] = 'Publicația nu a fost salvată. Verifică ISBN-ul, paginile (60–900) și anul (1950–2025).';
+                    $errors[] = 'Publicația nu a fost salvată. Verifică datele și încearcă din nou.';
                 }
             }
         }
@@ -165,12 +173,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 $pageTitle = 'Publicare';
 $activeNav = 'dashboard';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 <section class="container py-4">
     <p class="eyebrow">Autor</p>
     <h1 class="h3">Publică un PDF</h1>
-    <p class="text-secondary">Fișierul intră în <code>uploads/</code>, iar rândul din <code>books</code> primește toate coloanele obligatorii, inclusiv <code>pdf_path</code>. Câmpul <code>description</code> păstrează formatul tipărit impus de schema existentă.</p>
+    <p class="text-secondary">Fișierul intră în <code>uploads/</code>, iar publicația este salvată folosind coloanele definite în <code>db/db_schema.sql</code>.</p>
     <?php if ($errors !== []): ?>
         <div class="alert alert-danger" role="alert">
             <?php foreach ($errors as $message): ?>
@@ -210,30 +218,12 @@ require __DIR__ . '/includes/header.php';
                 </select>
             </div>
             <div class="col-md-4">
-                <label class="form-label" for="language_id">Limbă</label>
-                <select class="form-select" id="language_id" name="language_id" required>
-                    <?php foreach ($languages as $language): ?>
-                        <?php $id = (string) $language['id']; ?>
-                        <option value="<?= (int) $language['id'] ?>" <?= $old['language_id'] === $id ? 'selected' : '' ?>><?= h((string) $language['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
+                <label class="form-label" for="language_code">Cod limbă</label>
+                <input class="form-control" id="language_code" name="language_code" required maxlength="6" value="<?= h($old['language_code']) ?>" placeholder="ro">
             </div>
-            <div class="col-md-4">
-                <label class="form-label" for="publisher_id">Editură</label>
-                <select class="form-select" id="publisher_id" name="publisher_id" required>
-                    <?php foreach ($publishers as $publisher): ?>
-                        <?php $id = (string) $publisher['id']; ?>
-                        <option value="<?= (int) $publisher['id'] ?>" <?= $old['publisher_id'] === $id ? 'selected' : '' ?>><?= h((string) $publisher['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label" for="description">Format</label>
-                <select class="form-select" id="description" name="description" required>
-                    <?php foreach (BTK_BOOK_FORMATS as $format): ?>
-                        <option value="<?= h($format) ?>" <?= $old['description'] === $format ? 'selected' : '' ?>><?= h($format) ?></option>
-                    <?php endforeach; ?>
-                </select>
+            <div class="col-md-8">
+                <label class="form-label" for="publisher_name">Editură</label>
+                <input class="form-control" id="publisher_name" name="publisher_name" required maxlength="160" value="<?= h($old['publisher_name']) ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label" for="pages">Pagini</label>
@@ -241,11 +231,15 @@ require __DIR__ . '/includes/header.php';
             </div>
             <div class="col-md-4">
                 <label class="form-label" for="publication_year">An</label>
-                <input class="form-control" id="publication_year" name="publication_year" type="number" min="1950" max="2025" required value="<?= h($old['publication_year']) ?>">
+                <input class="form-control" id="publication_year" name="publication_year" type="number" min="0" max="<?= (int) date('Y') ?>" required value="<?= h($old['publication_year']) ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label" for="pdf">Fișier PDF</label>
                 <input class="form-control" id="pdf" name="pdf" type="file" accept="application/pdf,.pdf" required>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="description">Descriere</label>
+                <textarea class="form-control" id="description" name="description" rows="3" maxlength="2000" required><?= h($old['description']) ?></textarea>
             </div>
         </div>
         <p class="form-text">Maxim 8 MB. Numele salvat pe disc este generat aleatoriu.</p>
@@ -253,4 +247,4 @@ require __DIR__ . '/includes/header.php';
         <a class="btn btn-link" href="dashboard.php">Înapoi la dashboard</a>
     </form>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

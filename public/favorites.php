@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $user = btk_require_login();
 $userId = (int) $user['id'];
@@ -10,7 +10,7 @@ $access = btk_access($pdo, $userId);
 
 $pageTitle = 'Favorite';
 $activeNav = 'favorites';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 <section class="container py-4">
     <p class="eyebrow">Spațiu personal</p>
@@ -55,4 +55,4 @@ require __DIR__ . '/includes/header.php';
         </div>
     <?php endif; ?>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

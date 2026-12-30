@@ -17,17 +17,17 @@ if ($bookId < 1 || btk_book($pdo, $bookId) === null) {
 }
 
 $userId = (int) $user['id'];
-$find = $pdo->prepare('SELECT id FROM favorites WHERE user_id = ? AND book_id = ?');
+$find = $pdo->prepare('SELECT 1 FROM favorites WHERE user_id = ? AND book_id = ?');
 $find->execute([$userId, $bookId]);
 $existing = $find->fetchColumn();
 
 if ($existing !== false) {
-    $delete = $pdo->prepare('DELETE FROM favorites WHERE id = ? AND user_id = ?');
-    $delete->execute([(int) $existing, $userId]);
+    $delete = $pdo->prepare('DELETE FROM favorites WHERE user_id = ? AND book_id = ?');
+    $delete->execute([$userId, $bookId]);
     btk_json(['ok' => true, 'favorite' => false]);
 }
 
-$insert = $pdo->prepare('INSERT INTO favorites (user_id, book_id, created_at) VALUES (?, ?, CURRENT_TIMESTAMP)');
+$insert = $pdo->prepare('INSERT INTO favorites (user_id, book_id) VALUES (?, ?)');
 try {
     $insert->execute([$userId, $bookId]);
 } catch (PDOException $e) {

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $user = btk_require_login();
 $userId = (int) $user['id'];
@@ -46,7 +46,7 @@ if ($book !== null) {
 
 $pageTitle = 'Reader';
 $activeNav = 'reader';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 <section class="container py-4">
     <p class="eyebrow">Lectură în browser</p>
@@ -59,7 +59,7 @@ require __DIR__ . '/includes/header.php';
     <?php if (!$access['active']): ?>
         <div class="alert alert-warning" role="alert">
             <h2 class="h5">Abonamentul lunar nu este activ</h2>
-            <p class="mb-3">Cititorul PDF este disponibil pentru conturile cu <code>subscription_active = 1</code> sau cu o înregistrare activă în <code>subscriptions</code> / <code>memberships</code>. Activarea de mai jos simulează o perioadă de 30 de zile.</p>
+            <p class="mb-3">Cititorul PDF este disponibil pentru conturile cu un abonament activ în <code>subscriptions</code>. Activarea de mai jos simulează o perioadă de 30 de zile.</p>
             <form method="post" action="reader.php<?= $bookId > 0 ? '?book_id=' . $bookId : '' ?>">
                 <?= btk_csrf_field() ?>
                 <input type="hidden" name="action" value="subscribe">
@@ -125,7 +125,7 @@ require __DIR__ . '/includes/header.php';
                     <div><dt>An</dt><dd id="modal-year"></dd></div>
                     <div><dt>Editură</dt><dd id="modal-publisher"></dd></div>
                     <div><dt>Limbă</dt><dd id="modal-language"></dd></div>
-                    <div><dt>Format</dt><dd id="modal-format"></dd></div>
+                    <div><dt>Descriere</dt><dd id="modal-description"></dd></div>
                     <div><dt>Pagini</dt><dd id="modal-pages"></dd></div>
                     <div><dt>ISBN</dt><dd id="modal-isbn"></dd></div>
                     <div><dt>Fișier</dt><dd id="modal-pdf"></dd></div>
@@ -137,4 +137,4 @@ require __DIR__ . '/includes/header.php';
         </div>
     </div>
 </div>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

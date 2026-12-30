@@ -6,16 +6,6 @@ function btk_categories(PDO $pdo): array
     return $pdo->query('SELECT id, name FROM categories ORDER BY name COLLATE NOCASE')->fetchAll();
 }
 
-function btk_languages(PDO $pdo): array
-{
-    return $pdo->query('SELECT id, name FROM languages ORDER BY name COLLATE NOCASE')->fetchAll();
-}
-
-function btk_publishers(PDO $pdo): array
-{
-    return $pdo->query('SELECT id, name FROM publishers ORDER BY name COLLATE NOCASE')->fetchAll();
-}
-
 function btk_authors(PDO $pdo): array
 {
     return $pdo->query(
@@ -31,7 +21,7 @@ function btk_normalize_book(array $row): array
         'isbn' => (string) $row['isbn'],
         'pages' => (int) $row['pages'],
         'publication_year' => (int) $row['publication_year'],
-        'format' => (string) $row['format'],
+        'description' => (string) $row['description'],
         'category' => (string) $row['category'],
         'language' => (string) $row['language'],
         'publisher' => (string) $row['publisher'],
@@ -47,7 +37,7 @@ function btk_fetch_books(PDO $pdo, int $categoryId, string $query, ?int $userId,
     $favoriteSelect = '0 AS is_favorite';
     $favoriteJoin = '';
     if ($userId !== null && $userId > 0) {
-        $favoriteSelect = 'CASE WHEN f.id IS NULL THEN 0 ELSE 1 END AS is_favorite';
+        $favoriteSelect = 'CASE WHEN f.user_id IS NULL THEN 0 ELSE 1 END AS is_favorite';
         $favoriteJoin = 'LEFT JOIN favorites f ON f.book_id = b.id AND f.user_id = :user_id';
     }
 
@@ -58,17 +48,15 @@ function btk_fetch_books(PDO $pdo, int $categoryId, string $query, ?int $userId,
             b.isbn,
             b.pages,
             b.publication_year,
-            b.description AS format,
+            b.description,
             c.name AS category,
-            l.name AS language,
-            p.name AS publisher,
-            CASE WHEN b.pdf_path IS NOT NULL AND TRIM(b.pdf_path) != '' THEN 1 ELSE 0 END AS has_pdf,
+            b.language_code AS language,
+            b.publisher_name AS publisher,
+            CASE WHEN b.file_path IS NOT NULL AND TRIM(b.file_path) != '' THEN 1 ELSE 0 END AS has_pdf,
             COALESCE(GROUP_CONCAT(TRIM(a.first_name || ' ' || a.last_name), ' | '), '') AS authors_raw,
             {$favoriteSelect}
         FROM books b
         INNER JOIN categories c ON c.id = b.category_id
-        INNER JOIN languages l ON l.id = b.language_id
-        INNER JOIN publishers p ON p.id = b.publisher_id
         LEFT JOIN book_authors ba ON ba.book_id = b.id
         LEFT JOIN authors a ON a.id = ba.author_id
         {$favoriteJoin}
@@ -118,16 +106,14 @@ function btk_book(PDO $pdo, int $id): ?array
             b.isbn,
             b.pages,
             b.publication_year,
-            b.description AS format,
-            b.pdf_path,
+            b.description,
+            b.file_path,
             c.name AS category,
-            l.name AS language,
-            p.name AS publisher,
+            b.language_code AS language,
+            b.publisher_name AS publisher,
             COALESCE(GROUP_CONCAT(TRIM(a.first_name || ' ' || a.last_name), ' | '), '') AS authors_raw
         FROM books b
         INNER JOIN categories c ON c.id = b.category_id
-        INNER JOIN languages l ON l.id = b.language_id
-        INNER JOIN publishers p ON p.id = b.publisher_id
         LEFT JOIN book_authors ba ON ba.book_id = b.id
         LEFT JOIN authors a ON a.id = ba.author_id
         WHERE b.id = ?
@@ -140,10 +126,10 @@ function btk_book(PDO $pdo, int $id): ?array
         return null;
     }
     $row['authors_raw'] = (string) ($row['authors_raw'] ?? '');
-    $row['has_pdf'] = (isset($row['pdf_path']) && trim((string) $row['pdf_path']) !== '') ? 1 : 0;
+    $row['has_pdf'] = (isset($row['file_path']) && trim((string) $row['file_path']) !== '') ? 1 : 0;
     $row['is_favorite'] = 0;
     $book = btk_normalize_book($row);
-    $book['pdf_path'] = (string) ($row['pdf_path'] ?? '');
+    $book['file_path'] = (string) ($row['file_path'] ?? '');
     return $book;
 }
 
@@ -157,11 +143,11 @@ function btk_favorites(PDO $pdo, int $userId): array
             b.isbn,
             b.pages,
             b.publication_year,
-            b.description AS format,
+            b.description,
             c.name AS category,
-            l.name AS language,
-            p.name AS publisher,
-            CASE WHEN b.pdf_path IS NOT NULL AND TRIM(b.pdf_path) != '' THEN 1 ELSE 0 END AS has_pdf,
+            b.language_code AS language,
+            b.publisher_name AS publisher,
+            CASE WHEN b.file_path IS NOT NULL AND TRIM(b.file_path) != '' THEN 1 ELSE 0 END AS has_pdf,
             COALESCE(GROUP_CONCAT(TRIM(a.first_name || ' ' || a.last_name), ' | '), '') AS authors_raw,
             1 AS is_favorite,
             rh.last_page,
@@ -170,13 +156,11 @@ function btk_favorites(PDO $pdo, int $userId): array
         FROM favorites f
         INNER JOIN books b ON b.id = f.book_id
         INNER JOIN categories c ON c.id = b.category_id
-        INNER JOIN languages l ON l.id = b.language_id
-        INNER JOIN publishers p ON p.id = b.publisher_id
         LEFT JOIN book_authors ba ON ba.book_id = b.id
         LEFT JOIN authors a ON a.id = ba.author_id
         LEFT JOIN reading_history rh ON rh.book_id = b.id AND rh.user_id = f.user_id
         WHERE f.user_id = ?
-        GROUP BY f.id
+        GROUP BY f.user_id, f.book_id
         ORDER BY f.created_at DESC
         SQL
     );
@@ -217,7 +201,7 @@ function btk_book_card(array $book, bool $loggedIn): string
         . '<dl class="pub-meta">'
         . '<div><dt>Editură</dt><dd>' . h((string) $book['publisher']) . '</dd></div>'
         . '<div><dt>Limbă</dt><dd>' . h((string) $book['language']) . '</dd></div>'
-        . '<div><dt>Format</dt><dd>' . h((string) $book['format']) . '</dd></div>'
+        . '<div><dt>Descriere</dt><dd>' . h((string) $book['description']) . '</dd></div>'
         . '<div><dt>Pagini</dt><dd>' . (int) $book['pages'] . '</dd></div>'
         . '</dl>'
         . '<p class="pub-isbn">ISBN ' . h((string) $book['isbn']) . '</p>'
@@ -231,7 +215,7 @@ function btk_book_card(array $book, bool $loggedIn): string
         . ' data-pages="' . (int) $book['pages'] . '"'
         . ' data-language="' . h((string) $book['language']) . '"'
         . ' data-publisher="' . h((string) $book['publisher']) . '"'
-        . ' data-format="' . h((string) $book['format']) . '"'
+        . ' data-description="' . h((string) $book['description']) . '"'
         . ' data-isbn="' . h((string) $book['isbn']) . '"'
         . ' data-has-pdf="' . (int) $book['has_pdf'] . '">Detalii</button>'
         . '<button type="button" class="' . $favoriteClass . '" data-book-id="' . $id

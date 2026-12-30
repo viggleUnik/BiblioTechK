@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 if (!empty($_SESSION['user'])) {
     header('Location: index.php');
@@ -54,12 +54,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if ($errors === []) {
         try {
             $pdo->beginTransaction();
-            $address = $pdo->prepare(
-                'INSERT INTO addresses (city, country, postal_code, state, street) VALUES (?, ?, ?, ?, ?)'
-            );
-            $address->execute(['Chișinău', 'Moldova', 'MD-2000', 'Chișinău', 'Cont online BiblioTechK']);
-            $addressId = (int) $pdo->lastInsertId();
-
             $roleStmt = $pdo->prepare('SELECT id, name FROM roles WHERE name = ?');
             $roleStmt->execute([$old['role']]);
             $role = $roleStmt->fetch();
@@ -68,11 +62,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             }
 
             $insert = $pdo->prepare(
-                'INSERT INTO users (address_id, email, first_name, last_name, password_hash, phone, role_id)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO users (email, first_name, last_name, password_hash, phone, role_id)
+                 VALUES (?, ?, ?, ?, ?, ?)'
             );
             $insert->execute([
-                $addressId,
                 $old['email'],
                 $old['first_name'],
                 $old['last_name'],
@@ -111,13 +104,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 $pageTitle = 'Register';
 $activeNav = 'register';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 <section class="container py-5">
     <div class="auth-card mx-auto">
         <p class="eyebrow">Cont nou</p>
         <h1 class="h3">Înregistrare</h1>
-        <p class="text-secondary">Se salvează emailul, telefonul, rolul și o adresă implicită, toate obligatorii în schemă.</p>
+        <p class="text-secondary">Se salvează datele de cont și rolul din schema bibliotecii.</p>
         <?php if ($errors !== []): ?>
             <div class="alert alert-danger" role="alert">
                 <?php foreach ($errors as $message): ?>
@@ -166,4 +159,4 @@ require __DIR__ . '/includes/header.php';
         <p class="mt-3 mb-0 small">Ai deja cont? <a href="login.php">Login</a></p>
     </div>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

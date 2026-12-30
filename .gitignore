@@ -11,3 +11,6 @@ uploads/*
 
 .DS_Store
 Thumbs.db
+
+
+_artifacts

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $categoryId = max(0, (int) ($_GET['category_id'] ?? 0));
 $q = btk_clip((string) ($_GET['q'] ?? ''), 120);
@@ -12,7 +12,7 @@ $books = btk_fetch_books($pdo, $categoryId, $q, $userId);
 
 $pageTitle = 'Catalog';
 $activeNav = 'catalog';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 <section class="hero">
     <div class="container">
@@ -67,7 +67,7 @@ require __DIR__ . '/includes/header.php';
                     <div><dt>An</dt><dd id="modal-year"></dd></div>
                     <div><dt>Editură</dt><dd id="modal-publisher"></dd></div>
                     <div><dt>Limbă</dt><dd id="modal-language"></dd></div>
-                    <div><dt>Format</dt><dd id="modal-format"></dd></div>
+                    <div><dt>Descriere</dt><dd id="modal-description"></dd></div>
                     <div><dt>Pagini</dt><dd id="modal-pages"></dd></div>
                     <div><dt>ISBN</dt><dd id="modal-isbn"></dd></div>
                     <div><dt>Fișier</dt><dd id="modal-pdf"></dd></div>
@@ -79,4 +79,4 @@ require __DIR__ . '/includes/header.php';
         </div>
     </div>
 </div>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

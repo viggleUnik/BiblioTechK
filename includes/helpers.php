@@ -8,9 +8,6 @@ const BTK_REGISTER_ROLES = [
     'librarian' => 'Autor / bibliotecar',
 ];
 
-/** Valorile permise de CHECK-ul existent pe books.description. */
-const BTK_BOOK_FORMATS = ['Hardcover', 'Paperback', 'Large print', 'Library binding'];
-
 const BTK_MAX_PDF_BYTES = 8388608;
 
 function h(?string $value): string
@@ -187,10 +184,6 @@ function btk_authors_label(string $raw): string
 
 function btk_access(PDO $pdo, int $userId): array
 {
-    $flagStmt = $pdo->prepare('SELECT subscription_active FROM users WHERE id = ?');
-    $flagStmt->execute([$userId]);
-    $flag = (int) $flagStmt->fetchColumn() === 1;
-
     $subStmt = $pdo->prepare(
         "SELECT end_date FROM subscriptions
          WHERE user_id = ? AND status = 'active' AND date(end_date) >= date('now')
@@ -199,22 +192,8 @@ function btk_access(PDO $pdo, int $userId): array
     $subStmt->execute([$userId]);
     $subEnd = $subStmt->fetchColumn();
 
-    $memStmt = $pdo->prepare(
-        "SELECT expiration_date FROM memberships
-         WHERE user_id = ? AND status = 'active' AND date(expiration_date) >= date('now')
-         ORDER BY expiration_date DESC LIMIT 1"
-    );
-    $memStmt->execute([$userId]);
-    $memEnd = $memStmt->fetchColumn();
-
     if (is_string($subEnd) && $subEnd !== '') {
         return ['active' => true, 'until' => $subEnd, 'source' => 'subscriptions'];
-    }
-    if (is_string($memEnd) && $memEnd !== '') {
-        return ['active' => true, 'until' => $memEnd, 'source' => 'memberships'];
-    }
-    if ($flag) {
-        return ['active' => true, 'until' => null, 'source' => 'users'];
     }
     return ['active' => false, 'until' => null, 'source' => null];
 }
@@ -226,23 +205,10 @@ function btk_activate_subscription(PDO $pdo, int $userId): string
 
     $pdo->beginTransaction();
     try {
-        $update = $pdo->prepare('UPDATE users SET subscription_active = 1 WHERE id = ?');
-        $update->execute([$userId]);
-
         $insert = $pdo->prepare(
             'INSERT INTO subscriptions (user_id, start_date, end_date, status) VALUES (?, ?, ?, ?)'
         );
         $insert->execute([$userId, $start, $end, 'active']);
-
-        $libraryId = $pdo->query('SELECT id FROM libraries ORDER BY id LIMIT 1')->fetchColumn();
-        if ($libraryId !== false) {
-            $card = 'BTK-' . $userId . '-' . date('YmdHis') . '-' . bin2hex(random_bytes(2));
-            $membership = $pdo->prepare(
-                'INSERT INTO memberships (card_number, expiration_date, library_id, registration_date, status, user_id)
-                 VALUES (?, ?, ?, ?, ?, ?)'
-            );
-            $membership->execute([$card, $end, (int) $libraryId, $start, 'active', $userId]);
-        }
 
         $pdo->commit();
     } catch (Throwable $e) {

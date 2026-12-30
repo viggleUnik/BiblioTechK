@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 if (!empty($_SESSION['user'])) {
     header('Location: index.php');
@@ -44,7 +44,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 $pageTitle = 'Login';
 $activeNav = 'login';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 <section class="container py-5">
     <div class="auth-card mx-auto">
@@ -73,4 +73,4 @@ require __DIR__ . '/includes/header.php';
         <p class="mt-3 mb-0 small">Nu ai cont? <a href="register.php">Înregistrează-te</a></p>
     </div>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

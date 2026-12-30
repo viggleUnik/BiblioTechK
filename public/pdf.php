@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $user = $_SESSION['user'] ?? null;
 if (!is_array($user)) {
@@ -22,14 +22,15 @@ if (!$access['active']) {
     exit('Abonament inactiv.');
 }
 
-$relative = str_replace('\\', '/', (string) ($book['pdf_path'] ?? ''));
+$relative = str_replace('\\', '/', (string) ($book['file_path'] ?? ''));
 if ($relative === '' || str_contains($relative, '..')) {
     http_response_code(404);
     exit('Fișierul nu este disponibil.');
 }
 
-$uploadsRoot = realpath(__DIR__ . DIRECTORY_SEPARATOR . 'uploads');
-$candidate = realpath(__DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative));
+$projectRoot = dirname(__DIR__);
+$uploadsRoot = realpath($projectRoot . DIRECTORY_SEPARATOR . 'uploads');
+$candidate = realpath($projectRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative));
 $prefix = $uploadsRoot === false ? '' : rtrim($uploadsRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
 if (
     $uploadsRoot === false
