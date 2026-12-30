@@ -29,15 +29,26 @@ if ($relative === '' || str_contains($relative, '..')) {
 }
 
 $projectRoot = dirname(__DIR__);
-$uploadsRoot = realpath($projectRoot . DIRECTORY_SEPARATOR . 'uploads');
 $candidate = realpath($projectRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative));
-$prefix = $uploadsRoot === false ? '' : rtrim($uploadsRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-if (
-    $uploadsRoot === false
-    || $candidate === false
-    || !is_file($candidate)
-    || !str_starts_with($candidate, $prefix)
-) {
+$privateRoots = [];
+foreach (['uploads', 'storage' . DIRECTORY_SEPARATOR . 'books'] as $directory) {
+    $root = realpath($projectRoot . DIRECTORY_SEPARATOR . $directory);
+    if ($root !== false) {
+        $privateRoots[] = rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+    }
+}
+
+$isPrivateFile = false;
+if ($candidate !== false && is_file($candidate)) {
+    foreach ($privateRoots as $root) {
+        if (str_starts_with($candidate, $root)) {
+            $isPrivateFile = true;
+            break;
+        }
+    }
+}
+
+if (!$isPrivateFile) {
     http_response_code(404);
     exit('Fișierul nu este disponibil.');
 }

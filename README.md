@@ -61,13 +61,14 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 │   ├── seed_tables.sql     # Date inițiale demonstrative
 │   └── db_management.sql   # Comenzi CLI orientative pentru SQLite
 ├── uploads/                # PDF-uri încărcate; intenționat în afara public/
+├── storage/books/          # PDF-uri importate sau preexistente; tot în afara public/
 ├── db.php                  # Conexiune și inițializare PDO SQLite
 ├── database.sqlite         # Baza de date locală, creată la prima pornire dacă lipsește
 ├── database.lock           # Fișier de blocare creat la rulare
 └── library-database.sql    # Dump vechi; nu este folosit de inițializarea curentă
 ```
 
-Serverul trebuie să folosească `public/` ca document root. API-ul și resursele statice sunt păstrate la rădăcina repository-ului și expuse prin legăturile simbolice `public/api` și `public/assets`. Codul din `includes/` este încărcat de PHP prin căi locale, nu este servit ca pagină publică. Directorul `uploads/` nu este expus direct prin `public/`; PDF-urile sunt livrate prin `public/pdf.php`, după verificarea accesului.
+Serverul trebuie să folosească `public/` ca document root. API-ul și resursele statice sunt păstrate la rădăcina repository-ului și expuse prin legăturile simbolice `public/api` și `public/assets`. Codul din `includes/` este încărcat de PHP prin căi locale, nu este servit ca pagină publică. Directoarele `uploads/` și `storage/books/` nu sunt expuse prin `public/`; PDF-urile din aceste locații sunt livrate prin `public/pdf.php`, după verificarea accesului.
 
 ## Pornire locală
 
@@ -184,7 +185,9 @@ Utilizatorii cu rol de personal pot publica o carte din Dashboard. Formularul:
 - generează un nume aleatoriu pentru fișier și îl salvează în `uploads/`;
 - inserează cartea și asocierea cu autorul într-o tranzacție SQLite.
 
-`upload_max_filesize` și `post_max_size` din PHP trebuie configurate astfel încât încărcările de până la 8 MiB să ajungă la aplicație. La citire, `pdf.php` verifică sesiunea, abonamentul, existența fișierului și faptul că acesta rămâne în directorul `uploads/`.
+PDF-urile deja importate pot avea `file_path` în `storage/books/`; atât aceste fișiere, cât și cele încărcate prin formular rămân în afara document root-ului.
+
+`upload_max_filesize` și `post_max_size` din PHP trebuie configurate astfel încât încărcările de până la 8 MiB să ajungă la aplicație. La citire, `pdf.php` verifică sesiunea, abonamentul, existența fișierului și faptul că acesta rămâne în `uploads/` sau `storage/books/`.
 
 ## Dezvoltare și verificări
 
