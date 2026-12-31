@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:15:36.957Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="STA-03" name="STA-03">
+    <mxGraphModel dx="1450" dy="750" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1450" pageHeight="750" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="State machine: saved reading progress" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="35" y="10" width="1380" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="initial" value="" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="45" y="250" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="unsaved" value="No saved row; reader defaults to page 1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;" parent="1" vertex="1">
+          <mxGeometry x="145" y="220" width="300" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="saved" value="Saved page and updated_at exist" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;" parent="1" vertex="1">
+          <mxGeometry x="570" y="220" width="300" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="final" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" parent="1" vertex="1">
+          <mxGeometry x="960" y="380" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="initial" target="unsaved">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="valid Save; UPSERT creates row" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="unsaved" target="saved">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" value="invalid page/access; error, no row created" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="unsaved" target="unsaved">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" value="valid Save; UPSERT updates row" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="saved" target="saved">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" value="invalid page/access; error, row unchanged" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="saved" target="saved">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" value="leave reader without saving" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="unsaved" target="final">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" value="leave reader" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="saved" target="final">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sta-03-note" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; describes reading and updating progress for a user and book. If no reading_history row exists, reader.php starts at page 1; if a row exists, it resumes at last_page. A valid POST performs an UPSERT on (user_id, book_id); an invalid page, missing book, invalid session/CSRF token, or inactive subscription returns an error without updating progress.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; public/reader.php, public/api/save_progress.php, public/assets/js/app.js.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; reading_history, books, subscriptions." style="shape=note;whiteSpace=wrap;html=1;size=13;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" parent="1" vertex="1">
+          <mxGeometry x="1080" y="155" width="300" height="430" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

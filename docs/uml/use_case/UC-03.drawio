@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:05:13.067Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="UC-03" name="UC-03">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Use case: User login" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="35" y="10" width="1099" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="u3a" value="User" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="80" y="300" width="50" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="u3s" value="BiblioTechK — Login" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="200" y="100" width="650" height="480" as="geometry" />
+        </mxCell>
+        <mxCell id="u3f" value="Enter email and password" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="160" width="240" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="u3v" value="Verify CSRF token and input" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="270" width="240" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="u3p" value="Verify password hash and role" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="380" width="240" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="u3r" value="Establish session / redirect" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="490" width="240" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="u3n" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; describes the existing authentication flow and return to a validated internal destination.&lt;br&gt;• &lt;b&gt;Actor:&lt;/b&gt; User.&lt;br&gt;• &lt;b&gt;Key element:&lt;/b&gt; `password_verify`, joining the role, and regenerating the session ID on success; invalid credentials produce an error message and do not create an authenticated session.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; public/login.php, includes/helpers.php, includes/bootstrap.php.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; users, roles." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="875" y="170" width="250" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="u3e1" style="endArrow=none;html=1;" edge="1" parent="1" source="u3a" target="u3f">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u3e2" style="endArrow=none;html=1;" edge="1" parent="1" source="u3a" target="u3p">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u3e3" style="endArrow=none;html=1;" edge="1" parent="1" source="u3a" target="u3r">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

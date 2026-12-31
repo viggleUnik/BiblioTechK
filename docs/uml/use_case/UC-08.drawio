@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:05:13.067Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="UC-08" name="UC-08">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Use case: Staff dashboard and book publishing" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="35" y="10" width="1099" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="u8a" value="Library staff" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="70" y="300" width="60" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="u8s" value="BiblioTechK — Dashboard and Publishing" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="200" y="80" width="650" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="u8d" value="View dashboard statistics" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="125" width="250" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="u8m" value="View publications without a PDF" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="225" width="250" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="u8u" value="Upload and validate PDF" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="325" width="250" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="u8p" value="Save publication and author association" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="425" width="250" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="u8r" value="Verify staff role" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="525" width="250" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="u8n" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; displays staff-facing metrics and publishes a book with a PDF.&lt;br&gt;• &lt;b&gt;Actor:&lt;/b&gt; a staff role as defined by the helper (`admin`, `librarian`, `branch_manager`); the publishing form requires staff access.&lt;br&gt;• &lt;b&gt;Key element:&lt;/b&gt; validates metadata and the PDF, writes the book and author link in a transaction, and saves the file in uploads/.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; public/dashboard.php, public/upload.php, includes/helpers.php.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; books, users, loans (dashboard count), subscriptions, categories, authors, book_authors." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="875" y="125" width="250" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="u8e1" style="endArrow=none;html=1;" edge="1" parent="1" source="u8a" target="u8d">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u8e2" style="endArrow=none;html=1;" edge="1" parent="1" source="u8a" target="u8m">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u8e3" style="endArrow=none;html=1;" edge="1" parent="1" source="u8a" target="u8u">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u8e4" value="&lt;&lt;include&gt;&gt;" style="dashed=1;endArrow=open;html=1;" edge="1" parent="1" source="u8u" target="u8r">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="u8e5" style="endArrow=none;html=1;" edge="1" parent="1" source="u8a" target="u8p">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

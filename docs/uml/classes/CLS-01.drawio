@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:32:06.049Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="CLS-01" name="CLS-01">
+    <mxGraphModel dx="2100" dy="1300" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="2100" pageHeight="1300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Database model: all 10 SQLite tables" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="35" y="10" width="2030" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="«table users»&lt;br&gt;&lt;b&gt;User&lt;/b&gt;&lt;hr&gt;- id: INTEGER PK&lt;br&gt;- role_id: INTEGER FK, NN&lt;br&gt;- email: TEXT UQ, NN&lt;br&gt;- password_hash: TEXT NN&lt;br&gt;- first_name: TEXT NN&lt;br&gt;- last_name: TEXT NN&lt;br&gt;- phone: TEXT NN&lt;br&gt;- created_at: TEXT NN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="50" y="120" width="430" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="role" value="«table roles»&lt;br&gt;&lt;b&gt;Role&lt;/b&gt;&lt;hr&gt;- id: INTEGER PK&lt;br&gt;- name: TEXT UQ, NN&lt;br&gt;- description: TEXT NN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="550" y="120" width="430" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="category" value="«table categories»&lt;br&gt;&lt;b&gt;Category&lt;/b&gt;&lt;hr&gt;- id: INTEGER PK&lt;br&gt;- name: TEXT UQ, NN&lt;br&gt;- description: TEXT NN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="1050" y="120" width="430" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="author" value="«table authors»&lt;br&gt;&lt;b&gt;Author&lt;/b&gt;&lt;hr&gt;- id: INTEGER PK&lt;br&gt;- first_name: TEXT NN&lt;br&gt;- last_name: TEXT NN&lt;br&gt;- biography: TEXT NN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="1550" y="120" width="430" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="loan" value="«table loans»&lt;br&gt;&lt;b&gt;Loan&lt;/b&gt;&lt;hr&gt;- id: INTEGER PK&lt;br&gt;- user_id: INTEGER FK, NN&lt;br&gt;- book_id: INTEGER FK, NN&lt;br&gt;- loan_date: TEXT NN&lt;br&gt;- due_date: TEXT NN&lt;br&gt;- return_date: TEXT NULL&lt;br&gt;- status: TEXT NN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="50" y="520" width="430" height="265" as="geometry" />
+        </mxCell>
+        <mxCell id="subscription" value="«table subscriptions»&lt;br&gt;&lt;b&gt;Subscription&lt;/b&gt;&lt;hr&gt;- id: INTEGER PK&lt;br&gt;- user_id: INTEGER FK, NN&lt;br&gt;- start_date: TEXT NN&lt;br&gt;- end_date: TEXT NN&lt;br&gt;- status: TEXT NN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="550" y="520" width="430" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="book" value="«table books»&lt;br&gt;&lt;b&gt;Book&lt;/b&gt;&lt;hr&gt;- id: INTEGER PK&lt;br&gt;- category_id: INTEGER FK, NN&lt;br&gt;- title: TEXT NN&lt;br&gt;- isbn: TEXT UQ, NN&lt;br&gt;- description: TEXT NN&lt;br&gt;- pages: INTEGER NN&lt;br&gt;- publication_year: INTEGER NN&lt;br&gt;- language_code: TEXT NN&lt;br&gt;- publisher_name: TEXT NN&lt;br&gt;- file_path: TEXT NULL&lt;br&gt;- created_at: TEXT NN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="1050" y="520" width="430" height="365" as="geometry" />
+        </mxCell>
+        <mxCell id="bookauthors" value="«table book_authors»&lt;br&gt;&lt;b&gt;BookAuthor&lt;/b&gt;&lt;hr&gt;- book_id: INTEGER PK/FK, NN&lt;br&gt;- author_id: INTEGER PK/FK, NN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#fff2cc;strokeColor=#d6b656;" parent="1" vertex="1">
+          <mxGeometry x="1550" y="520" width="430" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="favorite" value="«table favorites»&lt;br&gt;&lt;b&gt;Favorite&lt;/b&gt;&lt;hr&gt;- user_id: INTEGER PK/FK, NN&lt;br&gt;- book_id: INTEGER PK/FK, NN&lt;br&gt;- created_at: TEXT NN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#fff2cc;strokeColor=#d6b656;" parent="1" vertex="1">
+          <mxGeometry x="550" y="930" width="430" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="history" value="«table reading_history»&lt;br&gt;&lt;b&gt;ReadingHistory&lt;/b&gt;&lt;hr&gt;- user_id: INTEGER PK/FK, NN&lt;br&gt;- book_id: INTEGER PK/FK, NN&lt;br&gt;- last_page: INTEGER NN&lt;br&gt;- updated_at: TEXT NN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#fff2cc;strokeColor=#d6b656;" parent="1" vertex="1">
+          <mxGeometry x="1050" y="930" width="430" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="r-role-user" value="Role 1  |  User 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="role" target="user">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-category-book" value="Category 1  |  Book 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="category" target="book">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-author-bookauthors" value="Author 1  |  BookAuthor 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="author" target="bookauthors">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-book-bookauthors" value="Book 1  |  BookAuthor 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="book" target="bookauthors">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-user-loan" value="User 1  |  Loan 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="user" target="loan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-book-loan" value="Book 1  |  Loan 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="book" target="loan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-user-subscription" value="User 1  |  Subscription 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="user" target="subscription">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-user-favorite" value="User 1  |  Favorite 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="user" target="favorite">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-book-favorite" value="Book 1  |  Favorite 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="book" target="favorite">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-user-history" value="User 1  |  ReadingHistory 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="user" target="history">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-book-history" value="Book 1  |  ReadingHistory 0..*" style="endArrow=none;startArrow=none;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="book" target="history">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-01-note" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; combines all 10 tables and foreign keys from the SQLite MVP schema in one view.&lt;br&gt;• &lt;b&gt;Key elements:&lt;/b&gt; classes represent database tables, not PHP classes; associative tables book_authors, favorites, and reading_history are highlighted. PK = primary key; FK = foreign key; UQ = UNIQUE; NN = NOT NULL. Cardinalities are derived from FK constraints; DEFAULT values are omitted for readability; the associative tables use composite primary keys.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; db/db_schema.sql; usages: public/login.php, public/register.php, public/account.php, public/reader.php, public/api/save_progress.php, public/api/add_favorite.php, public/upload.php, and includes/books.php.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; roles, categories, authors, users, books, book_authors, loans, subscriptions, favorites, reading_history. The loans table exists in the schema; this model does not assert that a loan workflow is implemented." style="shape=note;whiteSpace=wrap;html=1;size=13;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" parent="1" vertex="1">
+          <mxGeometry x="1550" y="800" width="430" height="340" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

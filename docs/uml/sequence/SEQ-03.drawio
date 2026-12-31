@@ -1,0 +1,89 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:11:42.213Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="SEQ-03" name="SEQ-03">
+    <mxGraphModel dx="1300" dy="850" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Asynchronous catalog filtering" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="35" y="10" width="1330" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p0" value="Browser / app.js" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+          <mxGeometry x="40" y="85" width="120" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="life0" value="" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="130" as="sourcePoint" />
+            <mxPoint x="100" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p1" value="api/filter.php" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+          <mxGeometry x="225" y="85" width="120" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="life1" value="" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="130" as="sourcePoint" />
+            <mxPoint x="285" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2" value="includes/books.php" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+          <mxGeometry x="410" y="85" width="120" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="life2" value="" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="130" as="sourcePoint" />
+            <mxPoint x="470" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3" value="PDO / SQLite" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+          <mxGeometry x="595" y="85" width="120" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="life3" value="" style="dashed=1;endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655" y="130" as="sourcePoint" />
+            <mxPoint x="655" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m1" value="1. GET q and category_id" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="228" as="sourcePoint" />
+            <mxPoint x="285" y="228" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="2. btk_fetch_books(PDO, category, query, user)" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="296" as="sourcePoint" />
+            <mxPoint x="470" y="296" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="3. SELECT book/category/author; optional favorites" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="364" as="sourcePoint" />
+            <mxPoint x="655" y="364" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" value="4. return result rows" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655" y="432" as="sourcePoint" />
+            <mxPoint x="470" y="432" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="5. normalize books and build JSON payload" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="500" as="sourcePoint" />
+            <mxPoint x="285" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="6. JSON {ok, count, books}; repaint catalog" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="568" as="sourcePoint" />
+            <mxPoint x="100" y="568" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tech-note" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; shows asynchronous filtering and the return of the JSON list to the interface.&lt;br&gt;• &lt;b&gt;Elements:&lt;/b&gt; JavaScript, GET endpoint, and query function.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; public/index.php, public/api/filter.php, public/assets/js/app.js, includes/books.php.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; books, categories, book_authors, authors; favorites are used for the authenticated user." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" parent="1" vertex="1">
+          <mxGeometry x="940" y="100" width="380" height="450" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:11:42.213Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="COL-03" name="COL-03">
+    <mxGraphModel dx="1300" dy="850" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Specification-level collaboration: protected PDF access" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="35" y="10" width="1330" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="o0" value="member:AuthenticatedUser" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;" parent="1" vertex="1">
+          <mxGeometry x="70" y="180" width="150" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="o1" value="reader:reader.php" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;" parent="1" vertex="1">
+          <mxGeometry x="280" y="100" width="150" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="o2" value="pdfRoute:pdf.php" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;" parent="1" vertex="1">
+          <mxGeometry x="500" y="190" width="150" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="o3" value="database:PDO / SQLite" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;" parent="1" vertex="1">
+          <mxGeometry x="700" y="360" width="150" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="o4" value="pdfFile:PrivateStorage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;" parent="1" vertex="1">
+          <mxGeometry x="700" y="500" width="150" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="link1" value="1: request book reader" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="o0" target="o1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link2" value="2: load book and active subscription" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="o1" target="o3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link3" value="3: embed protected PDF URL" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="o1" target="o2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link4" value="4: recheck book and subscription" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="o2" target="o3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link5" value="5: resolve and validate private file path" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="o2" target="o4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link6" value="6: stream PDF bytes" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="o4" target="o2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link7" value="7: render PDF or return HTTP error" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="o2" target="o0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tech-note" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Specification level:&lt;/b&gt; generic request and service roles.&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; describes the reader and protected file delivery.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; public/reader.php, public/pdf.php, includes/helpers.php.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; books, subscriptions (and catalog metadata). Private storage allowed by the code includes uploads/ and storage/books/." style="shape=note;whiteSpace=wrap;html=1;size=13;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" parent="1" vertex="1">
+          <mxGeometry x="890" y="100" width="390" height="450" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

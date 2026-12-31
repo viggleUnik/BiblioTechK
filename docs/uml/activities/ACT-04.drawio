@@ -1,0 +1,221 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:13:04.667Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="ACT-04" name="ACT-04">
+    <mxGraphModel dx="1540" dy="1710" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1540" pageHeight="1700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Activity: Reader access and reading-progress saving" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="35" y="10" width="1470" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="start" value="" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="528" y="70" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="request-reader" value="Request reader.php?book_id" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="425" y="115" width="230" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-check" value="Is the user authenticated?" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="475" y="195" width="130" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="login-redirect" value="btk_require_login redirects to login.php" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="75" y="205" width="260" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="login-end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="193" y="305" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="load-context" value="Load book, subscription, favorites and reading history" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="320" width="280" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="book-check" value="Was the requested book found?" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="475" y="420" width="130" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="not-found" value="Show publication not found (404 state)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="75" y="430" width="260" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="not-found-end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="193" y="530" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="subscription-check" value="Is the subscription active?" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="475" y="530" width="130" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="activation-form" value="Show monthly subscription activation form; PDF stays gated" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="555" width="290" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="activate-choice" value="Does the user submit activation?" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="135" y="665" width="140" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="decline-end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="193" y="785" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="csrf-check" value="Check CSRF token for subscribe POST" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="805" width="290" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="csrf-valid" value="Is the CSRF token valid?" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="135" y="900" width="140" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="csrf-error" value="Show subscription activation error" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="5" y="1035" width="240" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="csrf-error-end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="105" y="1130" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="activate-sub" value="Insert a 30-day active subscription" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="285" y="1020" width="260" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="reload-reader" value="Redirect/reload reader and recheck access" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="285" y="1115" width="260" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="render-reader" value="Load reader context and subscription access" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="395" y="650" width="290" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="pdf-check" value="Is a PDF associated with this book?" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="475" y="750" width="130" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="no-pdf" value="Show “no PDF available” message" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="795" y="765" width="260" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="no-pdf-end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="913" y="865" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="serve-pdf" value="Load PDF through pdf.php; recheck user, subscription and private path" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="875" width="320" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="save-choice" value="Does the user click Save progress?" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="475" y="980" width="130" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="skip-save-end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="528" y="1100" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="post-progress" value="Send POST book_id, last_page and CSRF token to save_progress.php" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="365" y="1100" width="350" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="validate-progress" value="Verify POST, session, CSRF, book, subscription and page bounds" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="370" y="1210" width="340" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="progress-valid" value="Do all progress checks pass?" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="475" y="1315" width="130" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="progress-error" value="Return JSON error; JavaScript shows error status" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="795" y="1325" width="280" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="progress-error-end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="923" y="1435" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="upsert-progress" value="UPSERT reading_history for user and book" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="1440" width="300" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="update-reader" value="Return success JSON; update page and status in reader" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="1535" width="300" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="success-end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="528" y="1635" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="act-04-technical-note" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; presents the reader flow, subscription activation if requested, and optional progress saving.&lt;br&gt;• &lt;b&gt;Actor/elements:&lt;/b&gt; user, reader.php, pdf.php, the save_progress.php endpoint, PHP session, and PDO.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; public/reader.php, public/pdf.php, public/api/save_progress.php, public/assets/js/app.js, includes/helpers.php.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; books, subscriptions, reading_history. reader.php requires authentication; pdf.php rechecks the user, subscription, and private path. Saving is manual, and the API checks CSRF, access, and page bounds before the UPSERT." style="shape=note;whiteSpace=wrap;html=1;size=13;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" parent="1">
+          <mxGeometry x="1080" y="170" width="400" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="start" target="request-reader">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="request-reader" target="auth-check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="yes" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="auth-check" target="load-context">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="no" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="auth-check" target="login-redirect">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="login-redirect" target="login-end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="load-context" target="book-check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="yes" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="book-check" target="render-reader">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="no" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="book-check" target="not-found">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="not-found" target="not-found-end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="render-reader" target="subscription-check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="yes" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="subscription-check" target="pdf-check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="no" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="subscription-check" target="activation-form">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="activation-form" target="activate-choice">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="yes" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="activate-choice" target="csrf-check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="no" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="activate-choice" target="decline-end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="csrf-check" target="csrf-valid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" value="yes" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="csrf-valid" target="activate-sub">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="no" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="csrf-valid" target="csrf-error">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="csrf-error" target="csrf-error-end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="activate-sub" target="reload-reader">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" value="recheck" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="reload-reader" target="subscription-check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" value="yes" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="pdf-check" target="serve-pdf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" value="no" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="pdf-check" target="no-pdf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e24" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="no-pdf" target="no-pdf-end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="serve-pdf" target="save-choice">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e26" value="no" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="save-choice" target="skip-save-end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e27" value="yes" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="save-choice" target="post-progress">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e28" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="post-progress" target="validate-progress">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e29" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="validate-progress" target="progress-valid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e30" value="yes" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="progress-valid" target="upsert-progress">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e31" value="no" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="progress-valid" target="progress-error">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e32" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="progress-error" target="progress-error-end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e33" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="upsert-progress" target="update-reader">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e34" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="update-reader" target="success-end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

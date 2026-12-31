@@ -1,0 +1,91 @@
+<mxfile host="65bd71144e">
+    <diagram id="ACT-03" name="ACT-03">
+        <mxGraphModel dx="1256" dy="633" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="1000" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Activity: Asynchronous catalog filtering" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="35" y="10" width="1230" height="48" as="geometry" />
+        </mxCell>
+                <mxCell id="start" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+                    <mxGeometry height="24" width="24" x="528" y="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="criteria" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Enter title/author query or choose a category" vertex="1">
+                    <mxGeometry height="60" width="240" x="420" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="send-request" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="JavaScript sends GET q and category_id to api/filter.php" vertex="1">
+                    <mxGeometry height="65" width="280" x="400" y="215" as="geometry"/>
+                </mxCell>
+                <mxCell id="method-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="Is the request method GET?" vertex="1">
+                    <mxGeometry height="90" width="150" x="465" y="310" as="geometry"/>
+                </mxCell>
+                <mxCell id="method-error" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="API returns HTTP 405 JSON error" vertex="1">
+                    <mxGeometry height="65" width="250" x="80" y="325" as="geometry"/>
+                </mxCell>
+                <mxCell id="method-end" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" value="" vertex="1">
+                    <mxGeometry height="24" width="24" x="190" y="425" as="geometry"/>
+                </mxCell>
+                <mxCell id="query-books" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="filter.php calls btk_fetch_books; query books, category, authors and session favorites" vertex="1">
+                    <mxGeometry height="75" width="310" x="385" y="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="json-response" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="API returns JSON: ok, count, books" vertex="1">
+                    <mxGeometry height="60" width="260" x="410" y="545" as="geometry"/>
+                </mxCell>
+                <mxCell id="response-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="Was the response successful and ok?" vertex="1">
+                    <mxGeometry height="90" width="150" x="465" y="635" as="geometry"/>
+                </mxCell>
+                <mxCell id="ui-error" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="JavaScript shows catalog load error" vertex="1">
+                    <mxGeometry height="65" width="250" x="80" y="655" as="geometry"/>
+                </mxCell>
+                <mxCell id="error-end" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" value="" vertex="1">
+                    <mxGeometry height="24" width="24" x="190" y="755" as="geometry"/>
+                </mxCell>
+                <mxCell id="paint-results" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Render book cards and count; update query URL" vertex="1">
+                    <mxGeometry height="65" width="280" x="400" y="765" as="geometry"/>
+                </mxCell>
+                <mxCell id="success-end" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" value="" vertex="1">
+                    <mxGeometry height="24" width="24" x="528" y="870" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-03-technical-note" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=13;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; describes asynchronous filtering and the two possible request outcomes.&lt;br&gt;• &lt;b&gt;Actor/elements:&lt;/b&gt; user, JavaScript interface, GET endpoint, and query function.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; public/index.php, public/api/filter.php, public/assets/js/app.js, includes/books.php.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; books, categories, book_authors, authors; favorites are included only for an authenticated session. The API route rejects non-GET methods with HTTP 405; JavaScript handles unsuccessful responses or network errors by displaying an error state." vertex="1">
+                    <mxGeometry height="390" width="450" x="790" y="205" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="1" source="start" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="criteria" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" source="criteria" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="send-request" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="1" source="send-request" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="method-check" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="1" source="method-check" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="query-books" value="yes">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="1" source="method-check" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="method-error" value="no">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="1" source="method-error" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="method-end" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="1" source="query-books" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="json-response" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="1" source="json-response" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="response-check" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e9" edge="1" parent="1" source="response-check" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="paint-results" value="yes">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e10" edge="1" parent="1" source="response-check" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="ui-error" value="no / network error">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e11" edge="1" parent="1" source="ui-error" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="error-end" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e12" edge="1" parent="1" source="paint-results" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" target="success-end" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:15:36.957Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="CLS-05" name="CLS-05">
+    <mxGraphModel dx="1450" dy="900" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1450" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="UML view of procedural PHP modules and PDO" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="35" y="10" width="1380" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="dbmod" value="«PHP module»&lt;br&gt;&lt;b&gt;db/db.php&lt;/b&gt;&lt;hr&gt;+ btk_db()&lt;br&gt;+ btk_apply_schema()&lt;br&gt;+ btk_validate_schema()&lt;br&gt;+ btk_seed_if_empty()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="35" y="155" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="bootstrap" value="«PHP module»&lt;br&gt;&lt;b&gt;includes/bootstrap.php&lt;/b&gt;&lt;hr&gt;+ initialize session&lt;br&gt;+ load db/helpers/books&lt;br&gt;+ expose $pdo" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="395" y="155" width="300" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="helpers" value="«PHP module»&lt;br&gt;&lt;b&gt;includes/helpers.php&lt;/b&gt;&lt;hr&gt;+ btk_require_login()&lt;br&gt;+ btk_access()&lt;br&gt;+ btk_renew_subscription()&lt;br&gt;+ CSRF / JSON helpers" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="755" y="155" width="330" height="225" as="geometry" />
+        </mxCell>
+        <mxCell id="books" value="«PHP module»&lt;br&gt;&lt;b&gt;includes/books.php&lt;/b&gt;&lt;hr&gt;+ btk_fetch_books()&lt;br&gt;+ btk_book()&lt;br&gt;+ btk_favorites()&lt;br&gt;+ btk_reading_history()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="395" y="435" width="330" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="pdo" value="«PHP runtime class»&lt;br&gt;&lt;b&gt;PDO&lt;/b&gt;&lt;hr&gt;SQLite connection&lt;br&gt;prepared statements" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="35" y="465" width="280" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="require_once" style="dashed=1;endArrow=open;html=1;" parent="1" edge="1" source="bootstrap" target="dbmod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="require_once" style="dashed=1;endArrow=open;html=1;" parent="1" edge="1" source="bootstrap" target="helpers">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="require_once" style="dashed=1;endArrow=open;html=1;" parent="1" edge="1" source="bootstrap" target="books">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="returns PDO" style="endArrow=none;startArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="dbmod" target="pdo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="PDO operations" style="endArrow=none;startArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="helpers" target="pdo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="PDO operations" style="endArrow=none;startArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="books" target="pdo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-05-note" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; provides a structural view of data access and reusable functions.&lt;br&gt;• &lt;b&gt;Clarification:&lt;/b&gt; the project uses procedural PHP functions and does not declare these classes; the module boxes are a UML abstraction [UNCONFIRMED IN CODE] as types/classes. The listed functions exist in the indicated files.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; db/db.php, includes/bootstrap.php, includes/helpers.php, includes/books.php.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; the functions access tables from the 10-table MVP schema; the specific tables depend on the function called." style="shape=note;whiteSpace=wrap;html=1;size=13;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" parent="1" vertex="1">
+          <mxGeometry x="1110" y="130" width="320" height="500" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

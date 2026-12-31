@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:26:22.779Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="CMP-03" name="CMP-03">
+    <mxGraphModel dx="1750" dy="900" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1750" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Component diagram: SQLite persistence and PDF files" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="35" y="10" width="1680" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="schema" value="«component»&lt;br&gt;&lt;b&gt;SchemaBootstrap&lt;/b&gt;&lt;br&gt;db/db.php, db/db_schema.sql" style="shape=component;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="35" y="130" width="270" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="publisher" value="«component»&lt;br&gt;&lt;b&gt;Publisher&lt;/b&gt;&lt;br&gt;public/upload.php" style="shape=component;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="380" y="100" width="245" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="pdfdelivery" value="«component»&lt;br&gt;&lt;b&gt;PdfDelivery&lt;/b&gt;&lt;br&gt;public/pdf.php" style="shape=component;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="380" y="300" width="245" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="database" value="«component»&lt;br&gt;&lt;b&gt;SQLiteStore&lt;/b&gt;&lt;br&gt;db/database.sqlite" style="shape=component;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="760" y="130" width="270" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="filestore" value="«component»&lt;br&gt;&lt;b&gt;PdfStorage&lt;/b&gt;&lt;br&gt;uploads/, storage/books/" style="shape=component;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="220" width="285" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="i-schema" value="«interface»&lt;br&gt;&lt;b&gt;ISchemaLoading&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="75" y="390" width="190" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="i-publish" value="«interface»&lt;br&gt;&lt;b&gt;IPdfPublishing&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="405" y="525" width="195" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="i-delivery" value="«interface»&lt;br&gt;&lt;b&gt;IPdfDelivery&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="690" y="525" width="185" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="i-sqlite" value="«interface»&lt;br&gt;&lt;b&gt;ISQLiteStorage&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="800" y="355" width="190" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="i-files" value="«interface»&lt;br&gt;&lt;b&gt;IPrivatePdfFiles&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="445" width="200" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="realization" style="dashed=1;endArrow=block;endFill=0;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="schema" target="i-schema">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="realization" style="dashed=1;endArrow=block;endFill=0;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="publisher" target="i-publish">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="realization" style="dashed=1;endArrow=block;endFill=0;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="pdfdelivery" target="i-delivery">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" value="realization" style="dashed=1;endArrow=block;endFill=0;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="database" target="i-sqlite">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="realization" style="dashed=1;endArrow=block;endFill=0;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="filestore" target="i-files">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="dependency" style="dashed=1;endArrow=open;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="schema" target="database">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="dependency" style="dashed=1;endArrow=open;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="publisher" target="database">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" value="dependency" style="dashed=1;endArrow=open;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="publisher" target="filestore">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" value="dependency" style="dashed=1;endArrow=open;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="pdfdelivery" target="database">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d5" value="dependency" style="dashed=1;endArrow=open;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="pdfdelivery" target="filestore">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cmp-03-note" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; models the SQLite schema, publishing, and PDF delivery using dependencies and realizations to interfaces.&lt;br&gt;• &lt;b&gt;Components and interfaces:&lt;/b&gt; components group real files/modules; ISchemaLoading, IPdfPublishing, IPdfDelivery, ISQLiteStorage, and IPrivatePdfFiles are UML abstractions [UNCONFIRMED IN CODE] as PHP declarations. upload.php writes to uploads/ at the project root and records uploads/&lt;filename&gt;; pdf.php resolves from the same root and allows uploads/ or storage/books/.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; db/db.php, db/db_schema.sql, public/upload.php, public/pdf.php.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; all 10 MVP tables. PDF files are stored separately from SQLite." style="shape=note;whiteSpace=wrap;html=1;size=13;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="690" width="1630" height="155" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:15:36.957Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="STA-01" name="STA-01">
+    <mxGraphModel dx="1350" dy="700" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1350" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="State machine: PHP authentication session" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="35" y="10" width="1280" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="initial" value="" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="65" y="215" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="anonymous" value="Unauthenticated session" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;" parent="1" vertex="1">
+          <mxGeometry x="145" y="190" width="230" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="credentials" value="Credentials submitted" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;" parent="1" vertex="1">
+          <mxGeometry x="455" y="190" width="220" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="denied" value="Login rejected; no user session" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;" parent="1" vertex="1">
+          <mxGeometry x="455" y="355" width="250" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="authenticated" value="Authenticated session with user data" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;" parent="1" vertex="1">
+          <mxGeometry x="790" y="190" width="280" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="logout" value="Logout requested" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;" parent="1" vertex="1">
+          <mxGeometry x="790" y="355" width="220" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="final" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" parent="1" vertex="1">
+          <mxGeometry x="885" y="500" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="initial" target="anonymous">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="submit login" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="anonymous" target="credentials">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" value="missing/invalid credentials or password mismatch" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="credentials" target="denied">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" value="return to login form" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="denied" target="anonymous">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" value="password matches; establish session" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="credentials" target="authenticated">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" value="logout.php clears session" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="authenticated" target="logout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" value="session_destroy()" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="logout" target="final">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sta-01-note" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; expresses authentication states observable in the existing flows. Session states are conceptual and are not a state column in SQLite.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; public/login.php, public/logout.php, includes/helpers.php, includes/bootstrap.php.&lt;br&gt;• &lt;b&gt;Tables:&lt;/b&gt; users and roles are queried during login.&lt;br&gt;• &lt;b&gt;Behavior:&lt;/b&gt; an invalid login does not establish a session; btk_establish_session() establishes one after password verification; logout.php clears and destroys the session." style="shape=note;whiteSpace=wrap;html=1;size=13;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" parent="1" vertex="1">
+          <mxGeometry x="1090" y="145" width="240" height="390" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

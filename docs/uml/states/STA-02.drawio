@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-31T15:15:36.957Z" agent="Copilot SDK" version="24.7.17" type="device">
+  <diagram id="STA-02" name="STA-02">
+    <mxGraphModel dx="1450" dy="750" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1450" pageHeight="750" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="State machine: subscription access evaluation" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="35" y="10" width="1380" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="initial" value="" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="55" y="275" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="none" value="No active subscription row" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;" parent="1" vertex="1">
+          <mxGeometry x="130" y="245" width="250" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="active" value="Active access&#10;status = active&#10;end_date &gt;= today" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;" parent="1" vertex="1">
+          <mxGeometry x="490" y="245" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="expired" value="Inactive access&#10;no unexpired active row" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;" parent="1" vertex="1">
+          <mxGeometry x="880" y="245" width="270" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;strokeWidth=3;" parent="1" vertex="1">
+          <mxGeometry x="1000" y="470" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="initial" target="none">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="btk_activate_subscription() or btk_renew_subscription()" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="none" target="active">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" value="end_date passes; btk_access() returns inactive" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="active" target="expired">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" value="activate or renew with a valid period" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="expired" target="active">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" value="no activation requested" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="none" target="end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" value="access denied by reader/pdf routes" style="endArrow=block;html=1;rounded=0;orthogonal=1;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="expired" target="end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sta-02-note" value="&lt;b&gt;Technical note&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Purpose:&lt;/b&gt; distinguishes evaluated access from the stored status field. A transition to active access occurs on activation/renewal; btk_access() considers access valid only when status=active and end_date has not passed. After end_date, the helper returns inactive access but does not update the database status.&lt;br&gt;• &lt;b&gt;Sources:&lt;/b&gt; includes/helpers.php, public/reader.php, public/account.php, public/pdf.php.&lt;br&gt;• &lt;b&gt;Table:&lt;/b&gt; subscriptions." style="shape=note;whiteSpace=wrap;html=1;size=13;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;" parent="1" vertex="1">
+          <mxGeometry x="60" y="480" width="1270" height="160" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
