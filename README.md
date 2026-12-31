@@ -53,7 +53,6 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 │   ├── upload.php
 │   ├── api/                 # Endpoint-uri JSON
 │   └── assets/              # CSS și JavaScript servite public
-├── router.php              # Rutare pentru serverul PHP built-in și blocare fișiere private
 ├── includes/               # Bootstrap, sesiuni, helper-e și interogări catalog
 ├── db/
 │   ├── db.php              # Conexiune și inițializare PDO SQLite
@@ -68,14 +67,14 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 └── storage/books/          # PDF-uri importate sau preexistente; tot în afara public/
 ```
 
-`router.php` mapează URL-urile de la rădăcină la fișierele din `public/`, astfel încât linkurile și redirect-urile interne să funcționeze în Codespaces. Codul din `includes/` este încărcat de PHP prin căi locale, nu este servit ca pagină publică. Routerul refuză cererile directe pentru fișiere `.sqlite`, `.sql` și PDF-uri din `storage/books/`. Directoarele `uploads/` și `storage/books/` rămân în afara document root-ului; PDF-urile sunt livrate prin `public/pdf.php`, după verificarea accesului.
+În Codespaces și în dezvoltarea locală, pornește serverul PHP cu `public/` ca document root. Codul din `includes/`, baza de date și fișierele din `uploads/` și `storage/books/` rămân în afara document root-ului și nu sunt expuse direct. PDF-urile sunt livrate prin `public/pdf.php`, după verificarea accesului.
 
 ## Pornire în Codespaces
 
 Din rădăcina repository-ului, pornește serverul built-in PHP:
 
 ```sh
-php -S 0.0.0.0:8000 router.php
+php -S 0.0.0.0:8000 -t public
 ```
 
 În tab-ul **Ports**, deschide portul `8000` pentru a accesa aplicația. La prima cerere, aplicația aplică schema din `db/db_schema.sql` și seed-ul din `db/scripts/seed_tables.sql`.
