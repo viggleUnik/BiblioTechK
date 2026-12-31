@@ -1,3 +1,0 @@
-# Start the server from the repository root, using public/ as the document root.
-php -S 0.0.0.0:8000 -t public
-

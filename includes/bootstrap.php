@@ -20,7 +20,7 @@ if (!headers_sent()) {
     header('Referrer-Policy: same-origin');
 }
 
-require_once __DIR__ . '/../db.php';
+require_once __DIR__ . '/../db/db.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/books.php';
 

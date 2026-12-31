@@ -57,15 +57,16 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 │   └── js/app.js
 ├── includes/               # Bootstrap, sesiuni, helper-e și interogări catalog
 ├── db/
+│   ├── db.php              # Conexiune și inițializare PDO SQLite
 │   ├── db_schema.sql       # Schema SQLite folosită de aplicație
-│   ├── seed_tables.sql     # Date inițiale demonstrative
-│   └── db_management.sql   # Comenzi CLI orientative pentru SQLite
+│   ├── database.sqlite     # Baza de date locală
+│   ├── database.lock       # Fișier de blocare creat la rulare
+│   ├── library-database.sql # Dump vechi; nefolosit de aplicație
+│   └── scripts/
+│       ├── query_database.sql # Comenzi CLI orientative pentru SQLite
+│       └── seed_tables.sql    # Date inițiale demonstrative
 ├── uploads/                # PDF-uri încărcate; intenționat în afara public/
-├── storage/books/          # PDF-uri importate sau preexistente; tot în afara public/
-├── db.php                  # Conexiune și inițializare PDO SQLite
-├── database.sqlite         # Baza de date locală, creată la prima pornire dacă lipsește
-├── database.lock           # Fișier de blocare creat la rulare
-└── library-database.sql    # Dump vechi; nu este folosit de inițializarea curentă
+└── storage/books/          # PDF-uri importate sau preexistente; tot în afara public/
 ```
 
 Serverul trebuie să folosească `public/` ca document root. API-ul și resursele statice sunt păstrate la rădăcina repository-ului și expuse prin legăturile simbolice `public/api` și `public/assets`. Codul din `includes/` este încărcat de PHP prin căi locale, nu este servit ca pagină publică. Directoarele `uploads/` și `storage/books/` nu sunt expuse prin `public/`; PDF-urile din aceste locații sunt livrate prin `public/pdf.php`, după verificarea accesului.
@@ -95,13 +96,13 @@ Nu crea o legătură `public/uploads`: păstrarea fișierelor încărcate în af
 
 ### Inițializare automată
 
-La prima cerere web, [`db.php`](./db.php):
+La prima cerere web, [`db/db.php`](./db/db.php):
 
-1. Deschide `database.sqlite` din rădăcina repository-ului.
+1. Deschide `db/database.sqlite`.
 2. Activează cheile străine SQLite și un timeout de așteptare pentru blocări.
 3. Aplică [`db/db_schema.sql`](./db/db_schema.sql), care creează tabelele și indecșii lipsă fără a șterge date.
 4. Verifică prezența coloanelor esențiale folosite de aplicație.
-5. Dacă tabela `roles` este goală, încarcă datele din [`db/seed_tables.sql`](./db/seed_tables.sql).
+5. Dacă tabela `roles` este goală, încarcă datele din [`db/scripts/seed_tables.sql`](./db/scripts/seed_tables.sql).
 6. Se asigură că există rolul `librarian`, folosit de formularul de înregistrare și de publicare.
 
 Schema se aplică folosind `CREATE TABLE IF NOT EXISTS` și `CREATE INDEX IF NOT EXISTS`; aceasta nu este o migrare automată a coloanelor unei baze vechi. Dacă o tabelă existentă nu corespunde schemei curente, inițializarea se oprește și eroarea detaliată se scrie în logul PHP. Baza de date nu este ștearsă sau recreată automat.
@@ -128,15 +129,15 @@ Schema se aplică folosind `CREATE TABLE IF NOT EXISTS` și `CREATE INDEX IF NOT
 Aplicația inițializează baza automat. Dacă vrei să rulezi comenzile manual, din rădăcina repository-ului:
 
 ```bash
-sqlite3 database.sqlite < db/db_schema.sql
-sqlite3 database.sqlite < db/seed_tables.sql
-sqlite3 database.sqlite "PRAGMA integrity_check;"
-sqlite3 database.sqlite "PRAGMA foreign_key_check;"
+sqlite3 db/database.sqlite < db/db_schema.sql
+sqlite3 db/database.sqlite < db/scripts/seed_tables.sql
+sqlite3 db/database.sqlite "PRAGMA integrity_check;"
+sqlite3 db/database.sqlite "PRAGMA foreign_key_check;"
 ```
 
 Seed-ul folosește `INSERT OR IGNORE` și creează conturi demonstrative. Parola tuturor este `password`; acestea sunt doar pentru dezvoltare locală și trebuie schimbate sau eliminate înainte de expunerea aplicației.
 
-Fă o copie de siguranță a `database.sqlite` înainte de modificări manuale ale schemei sau datelor. `library-database.sql` este un dump legacy și nu este folosit de `db.php`.
+Fă o copie de siguranță a `db/database.sqlite` înainte de modificări manuale ale schemei sau datelor. `db/library-database.sql` este un dump legacy și nu este folosit de `db/db.php`.
 
 ## Pagini și API
 
@@ -219,7 +220,7 @@ Nu este configurat în prezent un runner dedicat pentru teste automate. Pentru v
 **Eroare de conexiune la baza de date**
 
 - Confirmă că `pdo_sqlite` este activ în PHP.
-- Verifică drepturile de citire/scriere pentru rădăcina repository-ului; aplicația creează `database.sqlite` și `database.lock` acolo.
+- Verifică drepturile de citire/scriere în `db/`; aplicația creează `db/database.sqlite` și `db/database.lock` acolo.
 - Consultă logul PHP pentru mesajul detaliat. Dacă lipsesc coloane, verifică structura bazei față de `db/db_schema.sql`; aplicația nu migrează automat tabele vechi.
 
 **Pagina se încarcă fără stiluri sau cererile API eșuează**

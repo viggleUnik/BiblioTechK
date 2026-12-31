@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Conexiune PDO SQLite. Schema aplicației este definită în db/db_schema.sql.
+ * Conexiune PDO SQLite. Schema aplicației este definită în db_schema.sql.
  */
 function btk_db(): PDO
 {
@@ -48,7 +48,7 @@ function btk_db(): PDO
 
 function btk_apply_schema(PDO $pdo): void
 {
-    $schema = __DIR__ . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'db_schema.sql';
+    $schema = __DIR__ . DIRECTORY_SEPARATOR . 'db_schema.sql';
     if (!is_file($schema)) {
         throw new RuntimeException('db/db_schema.sql lipsește.');
     }
@@ -88,13 +88,13 @@ function btk_seed_if_empty(PDO $pdo): void
         return;
     }
 
-    $seed = __DIR__ . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'seed_tables.sql';
+    $seed = __DIR__ . DIRECTORY_SEPARATOR . 'scripts' . DIRECTORY_SEPARATOR . 'seed_tables.sql';
     if (!is_file($seed)) {
-        throw new RuntimeException('db/seed_tables.sql lipsește.');
+        throw new RuntimeException('db/scripts/seed_tables.sql lipsește.');
     }
     $sql = file_get_contents($seed);
     if ($sql === false || trim($sql) === '') {
-        throw new RuntimeException('db/seed_tables.sql nu a putut fi citit.');
+        throw new RuntimeException('db/scripts/seed_tables.sql nu a putut fi citit.');
     }
     $pdo->exec($sql);
 }
