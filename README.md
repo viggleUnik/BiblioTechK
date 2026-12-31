@@ -7,7 +7,7 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 - [Funcționalități](#funcționalități)
 - [Tehnologii și cerințe](#tehnologii-și-cerințe)
 - [Structura repository-ului](#structura-repository-ului)
-- [Pornire locală](#pornire-locală)
+- [Pornire în Codespaces](#pornire-în-codespaces)
 - [Baza de date](#baza-de-date)
 - [Pagini și API](#pagini-și-api)
 - [Autentificare și acces](#autentificare-și-acces)
@@ -53,6 +53,7 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 │   ├── upload.php
 │   ├── api/                 # Endpoint-uri JSON
 │   └── assets/              # CSS și JavaScript servite public
+├── router.php              # Rutare pentru serverul PHP built-in și blocare fișiere private
 ├── includes/               # Bootstrap, sesiuni, helper-e și interogări catalog
 ├── db/
 │   ├── db.php              # Conexiune și inițializare PDO SQLite
@@ -67,19 +68,17 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 └── storage/books/          # PDF-uri importate sau preexistente; tot în afara public/
 ```
 
-Serverul trebuie să folosească `public/` ca document root. Paginile, endpoint-urile JSON (`public/api/`) și resursele statice (`public/assets/`) sunt fișiere/directoare reale sub document root. Codul din `includes/` este încărcat de PHP prin căi locale, nu este servit ca pagină publică. Directoarele `uploads/` și `storage/books/` nu sunt expuse prin `public/`; PDF-urile din aceste locații sunt livrate prin `public/pdf.php`, după verificarea accesului.
+`router.php` mapează URL-urile de la rădăcină la fișierele din `public/`, astfel încât linkurile și redirect-urile interne să funcționeze în Codespaces. Codul din `includes/` este încărcat de PHP prin căi locale, nu este servit ca pagină publică. Routerul refuză cererile directe pentru fișiere `.sqlite`, `.sql` și PDF-uri din `storage/books/`. Directoarele `uploads/` și `storage/books/` rămân în afara document root-ului; PDF-urile sunt livrate prin `public/pdf.php`, după verificarea accesului.
 
-## Pornire locală
+## Pornire în Codespaces
 
-Din rădăcina repository-ului:
+Din rădăcina repository-ului, pornește serverul built-in PHP:
 
-```bash
-php -v
-php -m | grep -Ei '^(PDO|pdo_sqlite|sqlite3|fileinfo)$'
-php -S 0.0.0.0:8000 -t public
+```sh
+php -S 0.0.0.0:8000 router.php
 ```
 
-Deschide `http://localhost:8000` sau portul 8000 din GitHub Codespaces. Comanda de pornire este notată și în fișierul [`commands`](./commands).
+În tab-ul **Ports**, deschide portul `8000` pentru a accesa aplicația. La prima cerere, aplicația aplică schema din `db/db_schema.sql` și seed-ul din `db/scripts/seed_tables.sql`.
 
 Nu crea o legătură `public/uploads`: păstrarea fișierelor încărcate în afara document root-ului permite livrarea lor numai prin endpoint-ul care verifică autentificarea și abonamentul.
 
