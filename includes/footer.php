@@ -1,3 +1,8 @@
+<!--
+Scop: încheie layout-ul și încarcă JavaScript-ul comun.
+Tabele SQLite: niciunul.
+Dependențe: pagina părinte și assets/js/app.js.
+-->
 </main>
 <footer class="site-footer">
     <div class="container">

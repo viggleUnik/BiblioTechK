@@ -1,4 +1,9 @@
 <?php
+/**
+ * Randează antetul, navigarea și mesajele flash ale sesiunii.
+ * Tabele SQLite: niciunul accesat direct.
+ * Dependențe: sesiune PHP și helpers.php (escape, CSRF, roluri și flash).
+ */
 declare(strict_types=1);
 
 $pageTitle = $pageTitle ?? 'BiblioTechK';
@@ -10,6 +15,13 @@ if ($flash !== null && in_array((string) ($flash['type'] ?? ''), ['success', 'da
     $flashType = (string) $flash['type'];
 }
 
+/**
+ * Returnează clasa Bootstrap pentru elementul de navigare activ.
+ *
+ * @param string $key Cheia elementului de navigare.
+ * @param string $active Cheia paginii active.
+ * @return string Clasa CSS nav-link cu sau fără active.
+ */
 function btk_nav_class(string $key, string $active): string
 {
     return $key === $active ? 'nav-link active' : 'nav-link';
@@ -43,8 +55,8 @@ function btk_nav_class(string $key, string $active): string
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item"><a class="<?= btk_nav_class('catalog', $activeNav) ?>" href="index.php">Catalog</a></li>
                 <?php if ($currentUser !== null): ?>
-                    <li class="nav-item"><a class="<?= btk_nav_class('favorites', $activeNav) ?>" href="favorites.php">Favorite</a></li>
                     <li class="nav-item"><a class="<?= btk_nav_class('reader', $activeNav) ?>" href="reader.php">Reader</a></li>
+                    <li class="nav-item"><a class="<?= btk_nav_class('account', $activeNav) ?>" href="account.php">Account</a></li>
                     <?php if (btk_is_staff($currentUser)): ?>
                         <li class="nav-item"><a class="<?= btk_nav_class('dashboard', $activeNav) ?>" href="dashboard.php">Dashboard Autor/Admin</a></li>
                     <?php endif; ?>

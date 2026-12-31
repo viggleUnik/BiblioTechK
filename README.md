@@ -21,7 +21,8 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 - Catalog de cărți cu filtrare după categorie și căutare după titlu sau autor.
 - Înregistrare, autentificare și sesiuni pentru cititori și personal.
 - Salvarea și eliminarea cărților din lista de favorite.
-- Reader PDF cu progres de lectură salvat pe utilizator și carte.
+- Reader cu secțiunile Favorite și În curs de citire, plus citire PDF și progres salvat per utilizator/carte.
+- Editarea datelor contului și schimbarea opțională a parolei.
 - Abonament demonstrativ de 30 de zile, necesar pentru deschiderea PDF-urilor.
 - Dashboard pentru personal, cu numărul de cărți, utilizatori, împrumuturi active și abonamente active.
 - Formular pentru personal pentru publicarea unei cărți și încărcarea PDF-ului asociat.
@@ -44,17 +45,14 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 │   ├── index.php           # Catalog
 │   ├── login.php
 │   ├── register.php
-│   ├── favorites.php
+│   ├── favorites.php         # Redirecționează la Reader
 │   ├── reader.php
+│   ├── account.php
 │   ├── pdf.php
 │   ├── dashboard.php
 │   ├── upload.php
-│   ├── api -> ../api        # Legătură simbolică pentru rutele API
-│   └── assets -> ../assets  # Legătură simbolică pentru CSS și JavaScript
-├── api/                    # Endpoint-uri JSON
-├── assets/
-│   ├── css/app.css
-│   └── js/app.js
+│   ├── api/                 # Endpoint-uri JSON
+│   └── assets/              # CSS și JavaScript servite public
 ├── includes/               # Bootstrap, sesiuni, helper-e și interogări catalog
 ├── db/
 │   ├── db.php              # Conexiune și inițializare PDO SQLite
@@ -69,7 +67,7 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 └── storage/books/          # PDF-uri importate sau preexistente; tot în afara public/
 ```
 
-Serverul trebuie să folosească `public/` ca document root. API-ul și resursele statice sunt păstrate la rădăcina repository-ului și expuse prin legăturile simbolice `public/api` și `public/assets`. Codul din `includes/` este încărcat de PHP prin căi locale, nu este servit ca pagină publică. Directoarele `uploads/` și `storage/books/` nu sunt expuse prin `public/`; PDF-urile din aceste locații sunt livrate prin `public/pdf.php`, după verificarea accesului.
+Serverul trebuie să folosească `public/` ca document root. Paginile, endpoint-urile JSON (`public/api/`) și resursele statice (`public/assets/`) sunt fișiere/directoare reale sub document root. Codul din `includes/` este încărcat de PHP prin căi locale, nu este servit ca pagină publică. Directoarele `uploads/` și `storage/books/` nu sunt expuse prin `public/`; PDF-urile din aceste locații sunt livrate prin `public/pdf.php`, după verificarea accesului.
 
 ## Pornire locală
 
@@ -82,13 +80,6 @@ php -S 0.0.0.0:8000 -t public
 ```
 
 Deschide `http://localhost:8000` sau portul 8000 din GitHub Codespaces. Comanda de pornire este notată și în fișierul [`commands`](./commands).
-
-Dacă lipsesc legăturile simbolice (de exemplu după o copiere manuală a fișierelor), creează-le din rădăcina repository-ului:
-
-```bash
-ln -s ../api public/api
-ln -s ../assets public/assets
-```
 
 Nu crea o legătură `public/uploads`: păstrarea fișierelor încărcate în afara document root-ului permite livrarea lor numai prin endpoint-ul care verifică autentificarea și abonamentul.
 
@@ -149,8 +140,9 @@ Fă o copie de siguranță a `db/database.sqlite` înainte de modificări manual
 | `/register.php` | Nu | Crearea unui cont `member` sau `librarian`. |
 | `/login.php` | Nu | Autentificare cu email și parolă. |
 | `/logout.php` | Da | Închiderea sesiunii. |
-| `/favorites.php` | Da | Favorite și progresul de lectură. |
-| `/reader.php` | Da | Catalogul reader-ului, accesul la abonament și progresul cărții selectate. |
+| `/reader.php` | Da | Favorite, cărți în curs de citire, accesul la abonament și reader-ul PDF. |
+| `/favorites.php` | Da | Rută veche; redirecționează la `/reader.php`. |
+| `/account.php?tab=profile|subscription|password` | Da | Date personale, abonament (reînnoire 30/365 zile) și schimbarea parolei. |
 | `/pdf.php?book_id=<id>` | Da și abonament activ | Livrarea controlată a PDF-ului. |
 | `/dashboard.php` | Personal | Statistici și lista cărților fără PDF. |
 | `/upload.php` | Personal | Adăugarea unei cărți și încărcarea PDF-ului. |
@@ -175,6 +167,7 @@ Tokenul CSRF este furnizat în `<meta name="csrf-token">`; operațiile POST îl 
 - Înregistrarea publică oferă rolurile `member` și `librarian`. Asta permite în prezent autoînregistrarea ca personal; înainte de o lansare publică, restricționează alegerea rolurilor din formularul Register.
 - Accesul la reader este acordat de un rând `subscriptions` cu status `active` și o dată `end_date` care nu a trecut.
 - Butonul de activare creează un abonament demonstrativ de 30 de zile; nu există integrare de plată.
+- Din `Account > Subscription`, utilizatorul poate adăuga 30 sau 365 de zile la cel mai recent abonament; pentru un abonament expirat sau inexistent, perioada începe la data curentă.
 - Favoritele pot fi păstrate fără abonament; deschiderea PDF-urilor și salvarea progresului necesită abonament activ.
 
 ## Publicarea unei cărți
@@ -198,13 +191,19 @@ Verifică sintaxa PHP:
 find . -path './.git' -prune -o -type f -name '*.php' -print0 | xargs -0 -n1 php -l
 ```
 
+Rulează testele SQLite din folderul [`testing/`](./testing/):
+
+```bash
+php testing/run.php
+```
+
 Verifică sintaxa JavaScript:
 
 ```bash
-node --check assets/js/app.js
+node --check public/assets/js/app.js
 ```
 
-Nu este configurat în prezent un runner dedicat pentru teste automate. Pentru verificarea schemei SQLite, folosește comenzile `PRAGMA` din secțiunea [Baza de date](#baza-de-date).
+Testele locale folosesc `pdo_sqlite` și o bază temporară în memorie, fără să modifice `db/database.sqlite`.
 
 ## Limitări și recomandări pentru producție
 
@@ -226,7 +225,7 @@ Nu este configurat în prezent un runner dedicat pentru teste automate. Pentru v
 **Pagina se încarcă fără stiluri sau cererile API eșuează**
 
 - Pornește serverul cu `-t public`.
-- Verifică legăturile `public/assets -> ../assets` și `public/api -> ../api`.
+- Confirmă că există directoarele `public/assets/` și `public/api/`.
 - Confirmă că serverul web permite urmărirea legăturilor simbolice.
 
 **Încărcarea PDF-ului eșuează**

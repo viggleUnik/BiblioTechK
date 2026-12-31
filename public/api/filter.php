@@ -1,7 +1,12 @@
 <?php
+/**
+ * Expune catalogul filtrat în format JSON pentru interfața web.
+ * Tabele SQLite: books, categories, book_authors, authors; favorites pentru sesiune logată.
+ * Dependențe: bootstrap, PDO, helpers și books.php.
+ */
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../../includes/bootstrap.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     btk_json(['ok' => false, 'error' => 'Metodă neacceptată.'], 405);

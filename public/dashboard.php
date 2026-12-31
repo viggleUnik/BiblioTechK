@@ -1,4 +1,9 @@
 <?php
+/**
+ * Afișează statisticile catalogului și publicațiile fără fișier PDF.
+ * Tabele SQLite: books, users, loans, subscriptions.
+ * Dependențe: bootstrap, sesiune cu rol staff, PDO și layout-ul comun.
+ */
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';

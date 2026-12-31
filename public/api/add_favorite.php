@@ -1,7 +1,12 @@
 <?php
+/**
+ * Comută starea favorite pentru cartea transmisă prin POST.
+ * Tabele SQLite: favorites; validează books prin btk_book() și JOIN-urile sale.
+ * Dependențe: bootstrap, sesiune autentificată, PDO, JSON și CSRF.
+ */
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../../includes/bootstrap.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     btk_json(['ok' => false, 'error' => 'Metodă neacceptată.'], 405);
@@ -17,6 +22,7 @@ if ($bookId < 1 || btk_book($pdo, $bookId) === null) {
 }
 
 $userId = (int) $user['id'];
+// Căutarea și modificarea sunt ambele limitate la proprietarul din sesiune.
 $find = $pdo->prepare('SELECT 1 FROM favorites WHERE user_id = ? AND book_id = ?');
 $find->execute([$userId, $bookId]);
 $existing = $find->fetchColumn();

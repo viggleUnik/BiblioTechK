@@ -1,8 +1,15 @@
 <?php
+/**
+ * Inițializează SQLite și asigură schema MVP înainte de folosirea aplicației.
+ * Tabele SQLite: rolurile sunt verificate/seed-uite; schema și seed-ul acoperă cele 10 tabele.
+ * Dependențe: PDO SQLite, db_schema.sql și scripts/seed_tables.sql.
+ */
 declare(strict_types=1);
 
 /**
- * Conexiune PDO SQLite. Schema aplicației este definită în db_schema.sql.
+ * Deschide și memorează conexiunea PDO SQLite pentru cererea curentă.
+ *
+ * @return PDO Conexiunea configurată; la eroare răspunsul se încheie cu HTTP 500.
  */
 function btk_db(): PDO
 {
@@ -12,6 +19,7 @@ function btk_db(): PDO
     }
 
     $path = __DIR__ . DIRECTORY_SEPARATOR . 'database.sqlite';
+    // Lock-ul serializează inițializarea schemei și seed-ului între procese.
     $lock = fopen(__DIR__ . DIRECTORY_SEPARATOR . 'database.lock', 'c');
     if ($lock !== false) {
         flock($lock, LOCK_EX);
@@ -46,6 +54,12 @@ function btk_db(): PDO
     }
 }
 
+/**
+ * Execută schema din fișierul canonic al bazei de date.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @return void Aruncă RuntimeException dacă fișierul lipsește sau nu poate fi citit.
+ */
 function btk_apply_schema(PDO $pdo): void
 {
     $schema = __DIR__ . DIRECTORY_SEPARATOR . 'db_schema.sql';
@@ -60,6 +74,12 @@ function btk_apply_schema(PDO $pdo): void
     $pdo->exec($sql);
 }
 
+/**
+ * Verifică prezența coloanelor cerute de funcționalitățile existente.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @return void Aruncă RuntimeException la prima tabelă cu coloane lipsă.
+ */
 function btk_validate_schema(PDO $pdo): void
 {
     $requiredColumns = [
@@ -82,6 +102,12 @@ function btk_validate_schema(PDO $pdo): void
     }
 }
 
+/**
+ * Încarcă seed-ul doar când tabela roles este goală.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @return void Aruncă RuntimeException dacă seed-ul lipsește sau nu poate fi citit.
+ */
 function btk_seed_if_empty(PDO $pdo): void
 {
     if ((int) $pdo->query('SELECT COUNT(*) FROM roles')->fetchColumn() > 0) {

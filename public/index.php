@@ -1,4 +1,9 @@
 <?php
+/**
+ * Afișează catalogul și filtrele de căutare ale bibliotecii.
+ * Tabele SQLite: categories, books, book_authors, authors; favorites pentru utilizator logat.
+ * Dependențe: bootstrap, PDO, books.php și layout-ul comun.
+ */
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';

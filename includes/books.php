@@ -1,11 +1,28 @@
 <?php
+/**
+ * Oferă interogările și formatarea folosite de catalog și Reader.
+ * Tabele SQLite: books, categories, authors, book_authors, favorites, reading_history.
+ * Dependențe: PDO și helpers.php pentru etichete, căutare și escaping.
+ */
 declare(strict_types=1);
 
+/**
+ * Returnează categoriile sortate alfabetic.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @return array<int, array<string, mixed>> Rândurile din categories.
+ */
 function btk_categories(PDO $pdo): array
 {
     return $pdo->query('SELECT id, name FROM categories ORDER BY name COLLATE NOCASE')->fetchAll();
 }
 
+/**
+ * Returnează autorii ordonați după nume și prenume.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @return array<int, array<string, mixed>> Rândurile din authors.
+ */
 function btk_authors(PDO $pdo): array
 {
     return $pdo->query(
@@ -13,6 +30,12 @@ function btk_authors(PDO $pdo): array
     )->fetchAll();
 }
 
+/**
+ * Normalizează o linie de carte la forma folosită de interfață.
+ *
+ * @param array<string, mixed> $row Rezultatul interogării cu aliasurile catalogului.
+ * @return array<string, int|string> Carte normalizată; autorul lipsă are fallback.
+ */
 function btk_normalize_book(array $row): array
 {
     return [
@@ -31,6 +54,16 @@ function btk_normalize_book(array $row): array
     ];
 }
 
+/**
+ * Caută cărți după categorie și titlu/autor, cu favorite opționale per utilizator.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @param int $categoryId 0 pentru toate categoriile sau ID-ul categoriei.
+ * @param string $query Textul căutat.
+ * @param int|null $userId ID-ul utilizatorului pentru marcarea favoritelor.
+ * @param int $limit Limită de rezultate, plafonată la 1–100.
+ * @return array<int, array<string, int|string>> Cărțile normalizate.
+ */
 function btk_fetch_books(PDO $pdo, int $categoryId, string $query, ?int $userId, int $limit = 100): array
 {
     $limit = max(1, min(100, $limit));
@@ -41,6 +74,7 @@ function btk_fetch_books(PDO $pdo, int $categoryId, string $query, ?int $userId,
         $favoriteJoin = 'LEFT JOIN favorites f ON f.book_id = b.id AND f.user_id = :user_id';
     }
 
+    // JOIN-ul obligatoriu atașează categoria; LEFT JOIN păstrează cărțile fără autor asociat.
     $sql = <<<SQL
         SELECT
             b.id,
@@ -96,8 +130,16 @@ function btk_fetch_books(PDO $pdo, int $categoryId, string $query, ?int $userId,
     return $books;
 }
 
+/**
+ * Încarcă o carte după ID și agregă autorii asociați.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @param int $id ID-ul cărții.
+ * @return array<string, mixed>|null Cartea normalizată sau null dacă nu există.
+ */
 function btk_book(PDO $pdo, int $id): ?array
 {
+    // Categoria este obligatorie, iar autorii sunt agregați prin asocierea many-to-many.
     $stmt = $pdo->prepare(
         <<<SQL
         SELECT
@@ -133,8 +175,16 @@ function btk_book(PDO $pdo, int $id): ?array
     return $book;
 }
 
+/**
+ * Returnează doar favoritele utilizatorului, cu metadatele și autorii lor.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @param int $userId Proprietarul favoritelor, filtrat prin favorites.user_id.
+ * @return array<int, array<string, int|string>> Cărțile favorite normalizate.
+ */
 function btk_favorites(PDO $pdo, int $userId): array
 {
+    // LEFT JOIN-urile păstrează favoritele chiar dacă nu au asociere de autor.
     $stmt = $pdo->prepare(
         <<<SQL
         SELECT
@@ -150,32 +200,71 @@ function btk_favorites(PDO $pdo, int $userId): array
             CASE WHEN b.file_path IS NOT NULL AND TRIM(b.file_path) != '' THEN 1 ELSE 0 END AS has_pdf,
             COALESCE(GROUP_CONCAT(TRIM(a.first_name || ' ' || a.last_name), ' | '), '') AS authors_raw,
             1 AS is_favorite,
-            rh.last_page,
-            rh.updated_at AS progress_updated_at,
             f.created_at AS saved_at
         FROM favorites f
         INNER JOIN books b ON b.id = f.book_id
         INNER JOIN categories c ON c.id = b.category_id
         LEFT JOIN book_authors ba ON ba.book_id = b.id
         LEFT JOIN authors a ON a.id = ba.author_id
-        LEFT JOIN reading_history rh ON rh.book_id = b.id AND rh.user_id = f.user_id
-        WHERE f.user_id = ?
+        WHERE f.user_id = :user_id
         GROUP BY f.user_id, f.book_id
         ORDER BY f.created_at DESC
         SQL
     );
-    $stmt->execute([$userId]);
+    $stmt->execute(['user_id' => $userId]);
     $items = [];
     foreach ($stmt->fetchAll() as $row) {
         $book = btk_normalize_book($row);
-        $book['last_page'] = $row['last_page'] !== null ? (int) $row['last_page'] : null;
-        $book['progress_updated_at'] = $row['progress_updated_at'] !== null ? (string) $row['progress_updated_at'] : null;
         $book['saved_at'] = (string) $row['saved_at'];
         $items[] = $book;
     }
     return $items;
 }
 
+/**
+ * Citește istoricul de lectură al unui singur utilizator.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @param int $userId Proprietarul progresului, verificat prin rh.user_id.
+ * @return array<int, array<string, mixed>> Cărțile cu pagina și data progresului.
+ */
+function btk_reading_history(PDO $pdo, int $userId): array
+{
+    // JOIN-ul adaugă titlul și numărul de pagini doar pentru progresul proprietarului.
+    $stmt = $pdo->prepare(
+        'SELECT b.id, b.title, b.pages, rh.last_page, rh.updated_at
+         FROM reading_history rh
+         INNER JOIN books b ON b.id = rh.book_id
+         WHERE rh.user_id = :user_id
+         ORDER BY rh.updated_at DESC'
+    );
+    $stmt->execute(['user_id' => $userId]);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Calculează procentul progresului fără împărțire la zero și cu limită 0–100.
+ *
+ * @param int $lastPage Ultima pagină citită.
+ * @param int $pages Numărul total de pagini.
+ * @return int Procent rotunjit; 0 dacă pages nu este pozitiv.
+ */
+function btk_reading_progress_percent(int $lastPage, int $pages): int
+{
+    if ($pages <= 0) {
+        return 0;
+    }
+
+    return min(100, (int) round((max(0, $lastPage) / $pages) * 100));
+}
+
+/**
+ * Construiește cardul HTML al unei cărți și linkul potrivit stării de login.
+ *
+ * @param array<string, mixed> $book Carte normalizată de btk_normalize_book().
+ * @param bool $loggedIn Indică dacă linkul poate deschide Reader direct.
+ * @return string Fragment HTML escap-at pentru cardul cărții.
+ */
 function btk_book_card(array $book, bool $loggedIn): string
 {
     $id = (int) $book['id'];

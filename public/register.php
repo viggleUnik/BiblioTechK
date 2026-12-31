@@ -1,4 +1,9 @@
 <?php
+/**
+ * Validează datele de înregistrare, creează utilizatorul și stabilește sesiunea.
+ * Tabele SQLite: roles, users.
+ * Dependențe: bootstrap, PDO, CSRF, hash de parolă și helper-ele de sesiune.
+ */
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
@@ -53,6 +58,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
     if ($errors === []) {
         try {
+            // Rolul și contul sunt citite/scrise în aceeași tranzacție.
             $pdo->beginTransaction();
             $roleStmt = $pdo->prepare('SELECT id, name FROM roles WHERE name = ?');
             $roleStmt->execute([$old['role']]);

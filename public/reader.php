@@ -1,4 +1,9 @@
 <?php
+/**
+ * Unește favoritele, progresul de lectură și vizualizarea PDF într-o singură pagină.
+ * Tabele SQLite: favorites, books, categories, authors, book_authors, reading_history, subscriptions.
+ * Dependențe: bootstrap, sesiune autentificată, PDO și funcțiile din helpers/books.php.
+ */
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
@@ -27,14 +32,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && (string) ($_POST['action
 
 $access = btk_access($pdo, $userId);
 $book = $bookId > 0 ? btk_book($pdo, $bookId) : null;
-$catalog = btk_fetch_books($pdo, 0, '', $userId, 24);
+$favorites = btk_favorites($pdo, $userId);
+$readingHistory = btk_reading_history($pdo, $userId);
 $lastPage = 1;
 $progressUpdated = null;
 
 if ($book !== null) {
-    $progress = $pdo->prepare('SELECT last_page, updated_at FROM reading_history WHERE user_id = ? AND book_id = ?');
-    $progress->execute([$userId, (int) $book['id']]);
-    $row = $progress->fetch();
+    // Se citește doar progresul asociat utilizatorului autentificat și cărții deschise.
+    $bookProgressStmt = $pdo->prepare('SELECT last_page, updated_at FROM reading_history WHERE user_id = ? AND book_id = ?');
+    $bookProgressStmt->execute([$userId, (int) $book['id']]);
+    $row = $bookProgressStmt->fetch();
     if ($row) {
         $lastPage = max(1, (int) $row['last_page']);
         $progressUpdated = (string) $row['updated_at'];
@@ -51,6 +58,65 @@ require __DIR__ . '/../includes/header.php';
 <section class="container py-4">
     <p class="eyebrow">Lectură în browser</p>
     <h1 class="h3">Reader PDF</h1>
+
+    <section class="mt-4" aria-labelledby="favorites-heading">
+        <h2 class="h4" id="favorites-heading">Favorite</h2>
+        <?php if ($favorites === []): ?>
+            <div class="empty-state">Nu ai publicații salvate. Adaugă una din <a href="index.php">catalog</a>.</div>
+        <?php else: ?>
+            <div class="row g-4" id="favorites-list" data-remove-on-unfavorite="1">
+                <?php foreach ($favorites as $favorite): ?>
+                    <article class="col-md-6 col-xl-4 favorite-card">
+                        <div class="pub-card h-100">
+                            <div class="pub-card-top">
+                                <span class="pub-kicker"><?= h((string) ($favorite['category'] ?? 'Categorie indisponibilă')) ?></span>
+                                <span class="pub-year"><?= (int) ($favorite['publication_year'] ?? 0) ?></span>
+                            </div>
+                            <h3 class="pub-title"><?= h((string) ($favorite['title'] ?? 'Titlu indisponibil')) ?></h3>
+                            <p class="pub-authors"><?= h((string) ($favorite['authors'] ?? 'Autor necunoscut')) ?></p>
+                            <div class="pub-actions">
+                                <a class="btn btn-sm btn-ink" href="reader.php?book_id=<?= (int) $favorite['id'] ?>">Citește</a>
+                                <button type="button" class="btn btn-sm btn-outline-copper js-favorite is-saved"
+                                    data-book-id="<?= (int) $favorite['id'] ?>" data-favorite="1" aria-pressed="true">Elimină</button>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <section class="mt-4" aria-labelledby="reading-history-heading">
+        <h2 class="h4" id="reading-history-heading">În curs de citire</h2>
+        <?php if ($readingHistory === []): ?>
+            <div class="empty-state">Nu ai încă progres de lectură salvat.</div>
+        <?php else: ?>
+            <div class="row g-4">
+                <?php foreach ($readingHistory as $historyItem): ?>
+                    <?php
+                    $pages = max(0, (int) ($historyItem['pages'] ?? 0));
+                    $historyPage = max(0, (int) ($historyItem['last_page'] ?? 0));
+                    // Helper-ul tratează totalul nul și plafonează procentul la 100%.
+                    $percent = btk_reading_progress_percent($historyPage, $pages);
+                    ?>
+                    <article class="col-md-6 col-xl-4">
+                        <div class="pub-card h-100">
+                            <div class="pub-card-top">
+                                <span class="pub-kicker">Progres</span>
+                                <span class="pub-year"><?= $percent ?>%</span>
+                            </div>
+                            <h3 class="pub-title"><?= h((string) ($historyItem['title'] ?? 'Titlu indisponibil')) ?></h3>
+                            <p class="mb-2">Pagina <?= $historyPage ?> / <?= $pages > 0 ? $pages : '—' ?></p>
+                            <div class="progress mb-3" role="progressbar" aria-valuenow="<?= $percent ?>" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar" style="width: <?= $percent ?>%"></div>
+                            </div>
+                            <a class="btn btn-sm btn-ink" href="reader.php?book_id=<?= (int) $historyItem['id'] ?>">Reia lectura</a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
 
     <?php if ($subscribeError !== ''): ?>
         <div class="alert alert-danger" role="alert"><?= h($subscribeError) ?></div>
@@ -91,7 +157,7 @@ require __DIR__ . '/../includes/header.php';
                             <button class="btn btn-ink" id="save-progress" type="button">Salvează</button>
                         </div>
                         <p class="progress-status" id="progress-status" aria-live="polite">
-                            <?= $progressUpdated ? 'Ultima salvare: ' . h($progressUpdated) : 'Progresul se salvează fără reîncărcarea paginii.' ?>
+                            <?= $progressUpdated ? 'Ultima salvare: ' . h($progressUpdated) : 'Apasă „Salvează” pentru a înregistra progresul.' ?>
                         </p>
                     </form>
                 <?php endif; ?>
@@ -104,37 +170,5 @@ require __DIR__ . '/../includes/header.php';
         </article>
     <?php endif; ?>
 
-    <h2 class="h5 mt-4">Alege o publicație</h2>
-    <div class="row g-4" id="catalog-grid" data-logged-in="1">
-        <?php foreach ($catalog as $item): ?>
-            <?= btk_book_card($item, true) ?>
-        <?php endforeach; ?>
-    </div>
 </section>
-<div class="modal fade" id="bookModal" tabindex="-1" aria-labelledby="bookModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title h5" id="bookModalLabel">Detalii publicație</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Închide"></button>
-            </div>
-            <div class="modal-body">
-                <p class="pub-authors mb-2" id="modal-authors"></p>
-                <dl class="pub-meta modal-meta">
-                    <div><dt>Categorie</dt><dd id="modal-category"></dd></div>
-                    <div><dt>An</dt><dd id="modal-year"></dd></div>
-                    <div><dt>Editură</dt><dd id="modal-publisher"></dd></div>
-                    <div><dt>Limbă</dt><dd id="modal-language"></dd></div>
-                    <div><dt>Descriere</dt><dd id="modal-description"></dd></div>
-                    <div><dt>Pagini</dt><dd id="modal-pages"></dd></div>
-                    <div><dt>ISBN</dt><dd id="modal-isbn"></dd></div>
-                    <div><dt>Fișier</dt><dd id="modal-pdf"></dd></div>
-                </dl>
-            </div>
-            <div class="modal-footer">
-                <a class="btn btn-ink" id="modal-read" href="reader.php">Deschide în reader</a>
-            </div>
-        </div>
-    </div>
-</div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

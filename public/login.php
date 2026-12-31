@@ -1,4 +1,9 @@
 <?php
+/**
+ * Autentifică utilizatorul, verifică parola și stabilește sesiunea.
+ * Tabele SQLite: users, roles.
+ * Dependențe: bootstrap, PDO, CSRF și helper-ele de sesiune/redirecționare.
+ */
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
@@ -24,6 +29,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Emailul nu este valid.';
     } else {
+        // Rolul este încărcat împreună cu utilizatorul pentru autorizarea din sesiune.
         $stmt = $pdo->prepare(
             'SELECT u.id, u.email, u.first_name, u.last_name, u.password_hash, u.role_id, r.name AS role_name
              FROM users u
@@ -32,6 +38,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         );
         $stmt->execute([strtolower($email)]);
         $user = $stmt->fetch();
+        // Verifică parola introdusă față de hash, fără a compara parole în clar.
         if (!$user || !password_verify($password, (string) $user['password_hash'])) {
             $error = 'Email sau parolă incorectă.';
         } else {

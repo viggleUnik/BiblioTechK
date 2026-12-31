@@ -1,4 +1,9 @@
 <?php
+/**
+ * Permite personalului să valideze și să publice o carte împreună cu PDF-ul.
+ * Tabele SQLite: categories, authors, books, book_authors.
+ * Dependențe: bootstrap, sesiune staff, PDO, CSRF și directorul uploads/.
+ */
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
@@ -80,6 +85,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             ? 'Fișierul depășește limita serverului PHP.'
             : 'Încărcarea fișierului a eșuat.';
     } else {
+        // Extensia, MIME-ul și semnătura binară sunt verificate împreună; numele nu este folosit pe disc.
         $original = (string) ($file['name'] ?? '');
         $extension = strtolower(pathinfo($original, PATHINFO_EXTENSION));
         $size = (int) ($file['size'] ?? 0);
@@ -103,6 +109,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 
     if ($errors === []) {
+        /**
+         * Verifică existența unui ID folosind interogarea pregătită de apelant.
+         *
+         * @param PDO $pdo Conexiunea SQLite.
+         * @param string $sql Interogare parametrizată cu un singur placeholder.
+         * @param int $id ID-ul verificat.
+         * @return bool true dacă interogarea returnează un rând.
+         */
         $exists = static function (PDO $pdo, string $sql, int $id): bool {
             $stmt = $pdo->prepare($sql);
             $stmt->execute([$id]);
@@ -133,6 +147,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             } else {
                 $storedPath = 'uploads/' . $storedName;
                 try {
+                    // Înregistrarea cărții și legătura autorului se confirmă sau se anulează împreună.
                     $pdo->beginTransaction();
                     $insert = $pdo->prepare(
                         'INSERT INTO books (category_id, title, isbn, description, pages, publication_year, language_code, publisher_name, file_path)

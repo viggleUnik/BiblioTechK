@@ -1,4 +1,9 @@
 <?php
+/**
+ * Blochează accesul direct la directorul de încărcări.
+ * Tabele SQLite: niciunul.
+ * Dependențe: serverul PHP și codul HTTP 403.
+ */
 declare(strict_types=1);
 
 http_response_code(403);

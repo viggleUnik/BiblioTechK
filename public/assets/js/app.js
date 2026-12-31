@@ -188,7 +188,6 @@
         const status = document.getElementById('progress-status');
         const frame = document.getElementById('pdf-frame');
         const base = reader.dataset.pdfBase || '';
-        let timer = 0;
 
         async function saveProgress() {
             const lastPage = Number(input.value);
@@ -221,12 +220,7 @@
         }
 
         document.getElementById('save-progress')?.addEventListener('click', () => {
-            window.clearTimeout(timer);
             saveProgress();
-        });
-        input?.addEventListener('change', () => {
-            window.clearTimeout(timer);
-            timer = window.setTimeout(saveProgress, 300);
         });
     }
 

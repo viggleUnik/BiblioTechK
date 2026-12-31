@@ -1,4 +1,9 @@
 <?php
+/**
+ * Livrează un PDF doar utilizatorilor autentificați cu abonament activ.
+ * Tabele SQLite: books, categories, book_authors, authors și subscriptions.
+ * Dependențe: bootstrap, sesiune, PDO și fișiere din uploads/ sau storage/books/.
+ */
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
@@ -23,6 +28,7 @@ if (!$access['active']) {
 }
 
 $relative = str_replace('\\', '/', (string) ($book['file_path'] ?? ''));
+// Respinge segmentele de traversare și permite fișiere doar în directoarele private aprobate.
 if ($relative === '' || str_contains($relative, '..')) {
     http_response_code(404);
     exit('Fișierul nu este disponibil.');
@@ -38,6 +44,7 @@ foreach (['uploads', 'storage' . DIRECTORY_SEPARATOR . 'books'] as $directory) {
     }
 }
 
+// realpath și prefixul rădăcinilor împiedică servirea fișierelor din afara directoarelor private.
 $isPrivateFile = false;
 if ($candidate !== false && is_file($candidate)) {
     foreach ($privateRoots as $root) {

@@ -1,6 +1,12 @@
 <?php
+/**
+ * Pregătește contextul comun al paginilor: sesiune, headere și servicii.
+ * Tabele SQLite: indirect, prin db/db.php (schema/seed; verifică roles).
+ * Dependențe: sesiunea PHP, db/db.php, helpers.php și books.php.
+ */
 declare(strict_types=1);
 
+// Configurează sesiunea o singură dată și marchează cookie-ul Secure pe HTTPS.
 if (session_status() !== PHP_SESSION_ACTIVE) {
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');

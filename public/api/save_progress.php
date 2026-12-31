@@ -1,7 +1,12 @@
 <?php
+/**
+ * Salvează manual pagina curentă în istoricul de lectură al utilizatorului.
+ * Tabele SQLite: reading_history; citește cărțile și verifică subscriptions prin helpers.
+ * Dependențe: bootstrap, sesiune autentificată, PDO, JSON și CSRF.
+ */
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../../includes/bootstrap.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     btk_json(['ok' => false, 'error' => 'Metodă neacceptată.'], 405);
@@ -19,6 +24,7 @@ if ($book === null) {
 }
 
 $access = btk_access($pdo, (int) $user['id']);
+// Progresul se persistă numai după verificarea abonamentului și a limitelor paginii.
 if (!$access['active']) {
     btk_json(['ok' => false, 'error' => 'Abonamentul nu este activ.'], 403);
 }
@@ -28,6 +34,7 @@ if ($lastPage < 1 || $lastPage > $pages) {
     btk_json(['ok' => false, 'error' => 'Pagina trebuie să fie între 1 și ' . $pages . '.'], 422);
 }
 
+// Cheia (user_id, book_id) actualizează progresul existent fără a crea duplicate.
 $stmt = $pdo->prepare(
     'INSERT INTO reading_history (user_id, book_id, last_page, updated_at)
      VALUES (?, ?, ?, CURRENT_TIMESTAMP)
