@@ -12,5 +12,6 @@ uploads/*
 .DS_Store
 Thumbs.db
 
+.venv/
 
 _artifacts
