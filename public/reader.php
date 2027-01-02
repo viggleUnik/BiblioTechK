@@ -91,7 +91,8 @@ require __DIR__ . '/../includes/header.php';
         <?php if ($readingHistory === []): ?>
             <div class="empty-state">Nu ai încă progres de lectură salvat.</div>
         <?php else: ?>
-            <div class="row g-4">
+            <div class="alert alert-danger d-none" id="reading-history-status" role="alert" aria-live="polite"></div>
+            <div class="row g-4" id="reading-history-list">
                 <?php foreach ($readingHistory as $historyItem): ?>
                     <?php
                     $pages = max(0, (int) ($historyItem['pages'] ?? 0));
@@ -99,7 +100,7 @@ require __DIR__ . '/../includes/header.php';
                     // Helper-ul tratează totalul nul și plafonează procentul la 100%.
                     $percent = btk_reading_progress_percent($historyPage, $pages);
                     ?>
-                    <article class="col-md-6 col-xl-4">
+                    <article class="col-md-6 col-xl-4 reading-card">
                         <div class="pub-card h-100">
                             <div class="pub-card-top">
                                 <span class="pub-kicker">Progres</span>
@@ -110,7 +111,12 @@ require __DIR__ . '/../includes/header.php';
                             <div class="progress mb-3" role="progressbar" aria-valuenow="<?= $percent ?>" aria-valuemin="0" aria-valuemax="100">
                                 <div class="progress-bar" style="width: <?= $percent ?>%"></div>
                             </div>
-                            <a class="btn btn-sm btn-ink" href="reader.php?book_id=<?= (int) $historyItem['id'] ?>">Reia lectura</a>
+                            <div class="d-flex flex-column align-items-start gap-2">
+                                <a class="btn btn-sm btn-ink" href="reader.php?book_id=<?= (int) $historyItem['id'] ?>">Reia lectura</a>
+                                <button class="btn btn-sm btn-outline-danger js-delete-reading" type="button"
+                                    data-book-id="<?= (int) $historyItem['id'] ?>"
+                                    aria-label="Șterge progresul pentru <?= h((string) ($historyItem['title'] ?? 'această publicație')) ?>">Șterge lectura</button>
+                            </div>
                         </div>
                     </article>
                 <?php endforeach; ?>

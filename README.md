@@ -21,10 +21,10 @@ BiblioTechK este o aplicație web de bibliotecă digitală pentru catalogarea pu
 - Catalog de cărți cu filtrare după categorie și căutare după titlu sau autor.
 - Înregistrare, autentificare și sesiuni pentru cititori și personal.
 - Salvarea și eliminarea cărților din lista de favorite.
-- Reader cu secțiunile Favorite și În curs de citire, plus citire PDF și progres salvat per utilizator/carte.
+- Reader cu secțiunile Favorite și În curs de citire, citire PDF, progres salvat per utilizator/carte și opțiune de ștergere a lecturilor din istoric.
 - Editarea datelor contului și schimbarea opțională a parolei.
 - Abonament demonstrativ de 30 de zile, necesar pentru deschiderea PDF-urilor.
-- Dashboard pentru personal, cu numărul de cărți, utilizatori, împrumuturi active și abonamente active.
+- Dashboard pentru personal, cu statistici, catalog și eliminarea publicațiilor fără istoric de împrumut.
 - Formular pentru personal pentru publicarea unei cărți și încărcarea PDF-ului asociat.
 
 ## Tehnologii și cerințe
@@ -142,7 +142,7 @@ Fă o copie de siguranță a `db/database.sqlite` înainte de modificări manual
 | `/favorites.php` | Da | Rută veche; redirecționează la `/reader.php`. |
 | `/account.php?tab=profile|subscription|password` | Da | Date personale, abonament (reînnoire 30/365 zile) și schimbarea parolei. |
 | `/pdf.php?book_id=<id>` | Da și abonament activ | Livrarea controlată a PDF-ului. |
-| `/dashboard.php` | Personal | Statistici și lista cărților fără PDF. |
+| `/dashboard.php` | Personal | Statistici, catalogul publicațiilor și lista celor fără PDF; eliminarea este blocată pentru cărțile cu istoric de împrumut. |
 | `/upload.php` | Personal | Adăugarea unei cărți și încărcarea PDF-ului. |
 
 ### Endpoint-uri JSON
@@ -154,6 +154,7 @@ Toate răspunsurile JSON includ câmpul `ok` pentru indicarea rezultatului.
 | `GET /api/filter.php?q=...&category_id=...` | Parametri opționali `q` și `category_id`. | Public; întoarce `count` și lista `books`. |
 | `POST /api/add_favorite.php` | JSON: `{"book_id": 1}`. | Necesită sesiune și token CSRF; adaugă sau elimină cartea din favorite. |
 | `POST /api/save_progress.php` | JSON: `{"book_id": 1, "last_page": 12}`. | Necesită sesiune, token CSRF și abonament activ; validează pagina față de numărul de pagini al cărții. |
+| `POST /api/delete_reading.php` | JSON: `{"book_id": 1}`. | Necesită sesiune și token CSRF; șterge progresul cărții doar din istoricul utilizatorului autentificat. |
 
 Tokenul CSRF este furnizat în `<meta name="csrf-token">`; operațiile POST îl trimit în antetul `X-CSRF-Token`. Endpoint-urile POST resping alte metode HTTP. Erorile de autentificare, CSRF, validare sau acces sunt raportate cu coduri HTTP și mesaje JSON.
 
@@ -176,6 +177,8 @@ Utilizatorii cu rol de personal pot publica o carte din Dashboard. Formularul:
 - acceptă PDF-uri de cel mult 8 MiB și verifică extensia, tipul MIME și antetul `%PDF-`;
 - generează un nume aleatoriu pentru fișier și îl salvează în `uploads/`;
 - inserează cartea și asocierea cu autorul într-o tranzacție SQLite.
+
+Din catalogul Dashboard-ului, personalul poate elimina o publicație numai după confirmare. Publicațiile cu orice înregistrare în `loans` sunt protejate pentru păstrarea istoricului; eliminarea celorlalte șterge în cascadă favoritele, progresul și asocierea autorului. PDF-ul este șters de pe disc numai când se află direct în `uploads/`; fișierele preexistente din `storage/books/` sunt păstrate.
 
 PDF-urile deja importate pot avea `file_path` în `storage/books/`; atât aceste fișiere, cât și cele încărcate prin formular rămân în afara document root-ului.
 

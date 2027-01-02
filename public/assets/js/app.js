@@ -83,6 +83,46 @@
             return;
         }
 
+        const deleteReading = event.target.closest('.js-delete-reading');
+        if (deleteReading) {
+            if (!window.confirm('Ștergi această lectură și progresul salvat?')) {
+                return;
+            }
+            deleteReading.disabled = true;
+            const status = document.getElementById('reading-history-status');
+            try {
+                const response = await fetch('api/delete_reading.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-Token': csrf
+                    },
+                    body: JSON.stringify({ book_id: Number(deleteReading.dataset.bookId) })
+                });
+                const data = await response.json();
+                if (response.status === 401) {
+                    window.location.href = 'login.php';
+                    return;
+                }
+                if (!response.ok || !data.ok) {
+                    throw new Error(data.error || 'Lectura nu a putut fi ștearsă.');
+                }
+                deleteReading.closest('.reading-card')?.remove();
+                const list = document.getElementById('reading-history-list');
+                if (list && !list.querySelector('.reading-card')) {
+                    list.outerHTML = '<div class="empty-state">Nu ai încă progres de lectură salvat.</div>';
+                }
+            } catch (error) {
+                if (status) {
+                    status.textContent = error.message || 'Lectura nu a putut fi ștearsă.';
+                    status.classList.remove('d-none');
+                }
+                deleteReading.disabled = false;
+            }
+            return;
+        }
+
         const button = event.target.closest('.js-favorite');
         if (!button) {
             return;
@@ -127,6 +167,13 @@
             console.error(error);
         } finally {
             button.disabled = false;
+        }
+    });
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target.closest('.js-delete-publication');
+        if (form && !window.confirm('Elimini publicația și favoritele/progresul asociate? Înregistrările cu împrumuturi nu pot fi eliminate.')) {
+            event.preventDefault();
         }
     });
 

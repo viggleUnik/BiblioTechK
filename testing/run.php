@@ -82,6 +82,50 @@ $tests = [
             throw new RuntimeException('Rezultatele reading_history au scăpat de filtrul user_id.');
         }
     },
+    'ștergerea lecturii afectează doar progresul utilizatorului curent' => static function () use ($pdo): void {
+        if (btk_delete_reading_history($pdo, 3, 1)) {
+            throw new RuntimeException('Un utilizator a putut șterge progresul altui utilizator.');
+        }
+
+        $check = $pdo->prepare('SELECT last_page FROM reading_history WHERE user_id = ? AND book_id = ?');
+        $check->execute([2, 1]);
+        if ((int) $check->fetchColumn() !== 128) {
+            throw new RuntimeException('Progresul proprietarului a fost modificat de ștergerea altui utilizator.');
+        }
+
+        if (!btk_delete_reading_history($pdo, 2, 1)) {
+            throw new RuntimeException('Progresul utilizatorului curent nu a fost șters.');
+        }
+        $check->execute([2, 1]);
+        if ($check->fetchColumn() !== false || btk_delete_reading_history($pdo, 2, 1)) {
+            throw new RuntimeException('Progresul șters încă există sau a fost raportat din nou ca șters.');
+        }
+    },
+    'eliminarea publicației protejează împrumuturile și șterge datele dependente' => static function () use ($pdo): void {
+        $blocked = false;
+        try {
+            btk_delete_publication($pdo, 1);
+        } catch (DomainException) {
+            $blocked = true;
+        }
+        if (!$blocked || (int) $pdo->query('SELECT id FROM books WHERE id = 1')->fetchColumn() !== 1) {
+            throw new RuntimeException('Publicația cu împrumut a fost eliminată în mod neașteptat.');
+        }
+        $pdo->exec('INSERT INTO favorites (user_id, book_id) VALUES (3, 6)');
+        $pdo->exec('INSERT INTO reading_history (user_id, book_id, last_page) VALUES (3, 6, 12)');
+        $deleted = btk_delete_publication($pdo, 6);
+        if ($deleted === null || (int) $deleted['id'] !== 6) {
+            throw new RuntimeException('Publicația fără împrumut nu a fost eliminată.');
+        }
+        foreach (['books', 'book_authors', 'favorites', 'reading_history'] as $table) {
+            $column = in_array($table, ['book_authors', 'favorites', 'reading_history'], true) ? 'book_id' : 'id';
+            $check = $pdo->prepare('SELECT COUNT(*) FROM ' . $table . ' WHERE ' . $column . ' = ?');
+            $check->execute([6]);
+            if ((int) $check->fetchColumn() !== 0) {
+                throw new RuntimeException('Au rămas rânduri asociate în tabela ' . $table . '.');
+            }
+        }
+    },
     'procentul progresului gestionează zero și este plafonat' => static function (): void {
         if (
             btk_reading_progress_percent(20, 0) !== 0

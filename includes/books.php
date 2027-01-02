@@ -243,6 +243,59 @@ function btk_reading_history(PDO $pdo, int $userId): array
 }
 
 /**
+ * Șterge progresul unei cărți numai din istoricul utilizatorului indicat.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @param int $userId Proprietarul progresului.
+ * @param int $bookId Cartea al cărei progres se șterge.
+ * @return bool true dacă a fost șters un rând, false dacă nu exista.
+ */
+function btk_delete_reading_history(PDO $pdo, int $userId, int $bookId): bool
+{
+    $stmt = $pdo->prepare('DELETE FROM reading_history WHERE user_id = :user_id AND book_id = :book_id');
+    $stmt->execute(['user_id' => $userId, 'book_id' => $bookId]);
+    return $stmt->rowCount() > 0;
+}
+
+/**
+ * Șterge o publicație fără înregistrări de împrumut.
+ *
+ * @param PDO $pdo Conexiunea SQLite.
+ * @param int $bookId ID-ul publicației.
+ * @return array<string, mixed>|null Datele publicației șterse sau null dacă nu există.
+ * @throws DomainException Dacă publicația are înregistrări de împrumut.
+ */
+function btk_delete_publication(PDO $pdo, int $bookId): ?array
+{
+    $pdo->beginTransaction();
+    try {
+        $find = $pdo->prepare('SELECT id, title, file_path FROM books WHERE id = ?');
+        $find->execute([$bookId]);
+        $book = $find->fetch();
+        if (!$book) {
+            $pdo->commit();
+            return null;
+        }
+
+        $loans = $pdo->prepare('SELECT COUNT(*) FROM loans WHERE book_id = ?');
+        $loans->execute([$bookId]);
+        if ((int) $loans->fetchColumn() > 0) {
+            throw new DomainException('Publicația are înregistrări de împrumut și nu poate fi eliminată.');
+        }
+
+        $delete = $pdo->prepare('DELETE FROM books WHERE id = ?');
+        $delete->execute([$bookId]);
+        $pdo->commit();
+        return $book;
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+}
+
+/**
  * Calculează procentul progresului fără împărțire la zero și cu limită 0–100.
  *
  * @param int $lastPage Ultima pagină citită.
